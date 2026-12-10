@@ -109,20 +109,20 @@ a{color:var(--accent)}
       <b>XTEN Buyback Tracker</b>
     </div>
     <p class="meta"><span class="by">Community tracker by <a href="https://x.com/Hundert1000" target="_blank" rel="noopener">@Hundert1000</a> and <a href="https://x.com/Degenyaps" target="_blank" rel="noopener">@Degenyaps</a></span> <span class="fresh"><i></i><span id="fresh"></span></span></p>
-    <a class="btn btn-primary btn-small" data-ref target="_blank" rel="noopener sponsored">Trade XTEN</a>
+    <a class="btn btn-primary btn-small" data-ref href="https://app.extended.exchange/join/HUNDERT" target="_blank" rel="noopener sponsored">Trade XTEN</a>
   </div>
 </header>
 <div class="strip"><div class="wrap"><div class="tape" id="tape" tabindex="0" aria-label="Market summary"></div></div></div>
 
 <style>
-.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(40px,8.5vw,104px)}
+.hero{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(40px,8.5vw,104px)}
 .headline{font-size:clamp(46px,7.3vw,88px);font-weight:500;line-height:1.03;letter-spacing:-.04em;font-variant-numeric:proportional-nums;text-wrap:balance}
 .headline span{display:block}
 .lede{font-size:17px;line-height:1.55;color:var(--ink-soft);max-width:57ch;margin-top:26px;text-wrap:pretty}
 .hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
 .stage{position:relative;isolation:isolate;padding-top:92px}
-.stage::before{content:"";position:absolute;z-index:-1;left:50%;top:-150px;width:min(860px,96%);height:250px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,rgba(0,188,132,.6) 0 2px,rgba(0,188,132,.1) 2px 11px);-webkit-mask-image:radial-gradient(ellipse 50% 80% at 50% 100%,#000 4%,transparent 72%);mask-image:radial-gradient(ellipse 50% 80% at 50% 100%,#000 4%,transparent 72%);filter:blur(1.5px)}
-.stage::after{content:"";position:absolute;z-index:-1;left:50%;top:-80px;width:min(980px,100%);height:340px;transform:translateX(-50%);background:radial-gradient(ellipse 46% 52% at 50% 52%,rgba(0,188,132,.3),transparent 72%)}
+.stage::before{content:"";pointer-events:none;position:absolute;z-index:-1;left:50%;top:-150px;width:min(860px,96%);height:250px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,rgba(0,188,132,.6) 0 2px,rgba(0,188,132,.1) 2px 11px);-webkit-mask-image:radial-gradient(ellipse 50% 80% at 50% 100%,#000 4%,transparent 72%);mask-image:radial-gradient(ellipse 50% 80% at 50% 100%,#000 4%,transparent 72%);filter:blur(1.5px)}
+.stage::after{content:"";pointer-events:none;position:absolute;z-index:-1;left:50%;top:-80px;width:min(980px,100%);height:340px;transform:translateX(-50%);background:radial-gradient(ellipse 46% 52% at 50% 52%,rgba(0,188,132,.3),transparent 72%)}
 .frame{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:30px 56px;align-items:center;background:var(--panel);border:1px solid var(--rim);border-radius:20px;padding:36px 40px}
 .frame>*{min-width:0}
 .periods{width:100%;border-collapse:collapse;font-size:14px}
@@ -187,8 +187,8 @@ a{color:var(--accent)}
   <h1 class="headline"><span>Extended has bought back</span><span><span id="hXten" style="display:inline"></span> XTEN</span></h1>
   <p class="lede" id="hLede"></p>
   <div class="hero-cta">
-    <a class="btn btn-primary" data-ref target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
-    <a class="btn share-x" target="_blank" rel="noopener">Share on X</a>
+    <a class="btn btn-primary" data-ref href="https://app.extended.exchange/join/HUNDERT" target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
+    <a class="btn share-x" href="https://x.com/intent/post?text=Extended%20%24XTEN%20buyback%20tracker%0A%0Ahttps%3A%2F%2Fxtenburn.xyz%2F" target="_blank" rel="noopener">Share on X</a>
   </div>
 </section>
 <div class="wrap stage">
@@ -321,8 +321,8 @@ details.tv th{color:var(--ink-2)}
   <div class="close">
     <p>XTEN trades on Extended spot, the same market the buyback buys on.</p>
     <div class="row">
-      <a class="btn btn-primary" data-ref target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
-      <a class="btn share-x" target="_blank" rel="noopener">Share on X</a>
+      <a class="btn btn-primary" data-ref href="https://app.extended.exchange/join/HUNDERT" target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
+      <a class="btn share-x" href="https://x.com/intent/post?text=Extended%20%24XTEN%20buyback%20tracker%0A%0Ahttps%3A%2F%2Fxtenburn.xyz%2F" target="_blank" rel="noopener">Share on X</a>
       <button class="btn" id="copyBtn" type="button">Copy summary</button>
     </div>
     <textarea id="shareText" readonly hidden aria-label="Summary to share"></textarea>
