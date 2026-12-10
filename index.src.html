@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XTEN Buyback Tracker</title>
+<meta name="claude:search" content="Community tracker of Extended's XTEN token buyback. It shows how much XTEN was bought today, yesterday, in the last seven days and in total, the dollars spent, the average price, the share of circulating supply and how much of the buyback budget is left. A black, exchange-style page with two progress rings, a daily bar chart, a price chart, a table of daily purchases and a list of facts. Also called a buyback dashboard or burn tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* Plan: the black world of an exchange terminal. Inter, tabular figures, one green accent. The hero sits open on the page with a soft green glow behind two progress rings; everything below rests in quiet glass panels separated by hairlines. */
+:root{--page:#000;--ink:#ededed;--ink-soft:rgba(255,255,255,.68);--ink-2:rgba(255,255,255,.46);--line:rgba(255,255,255,.08);--rim:rgba(255,255,255,.16);--accent:#00bc84;--accent-d:#068a63;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3,p{margin:0}
+h2{font-size:15px;font-weight:600;line-height:1.3;letter-spacing:-.005em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lbl{font-size:11px;font-weight:500;line-height:1.35;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 18px;border-radius:7px;border:1px solid var(--rim);font:600 13px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.04);color:var(--ink);transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#00130c}
+.btn-primary:hover{background:#19d79d;border-color:#19d79d}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="tip" class="tip" role="status" hidden></div>
+<style>
+.tip{position:fixed;z-index:20;pointer-events:none;background:#161616;color:var(--ink);border:1px solid var(--rim);border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.45;box-shadow:0 12px 32px rgba(0,0,0,.7);max-width:260px}
+.tip .t-head{color:var(--ink-2);margin-bottom:4px}
+.tip .t-row{display:flex;align-items:center;gap:6px}
+.tip .t-key{width:12px;height:3px;border-radius:2px;flex:none}
+.tip .t-row b{font-weight:600}
+.tip .t-row span.l{color:var(--ink-soft)}
+</style>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-right:auto}
+.brand img{height:22px;width:auto;margin-right:2px}
+.brand b{font-size:16px;font-weight:700;letter-spacing:-.015em}
+.brand span{font-size:13px;color:var(--ink-2)}
+.brand a{color:var(--ink-soft);text-decoration:none}
+.brand a:hover{color:var(--ink)}
+.fresh{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+.fresh i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(0,188,132,.18)}
+.tape{display:flex;gap:36px;overflow-x:auto;white-space:nowrap;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+.tape::-webkit-scrollbar{display:none}
+.tape div{display:flex;flex-direction:column;gap:2px}
+.tape b{font-size:13px;font-weight:500;color:var(--ink)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><img id="logo" src="logo.svg" alt="" hidden onload="this.hidden=false" onerror="this.remove()"><b>XTEN Buyback Tracker</b><span>by <a href="https://x.com/Hundert1000" target="_blank" rel="noopener">@Hundert1000</a></span></div>
+    <span class="fresh"><i></i><span id="fresh"></span></span>
+    <a class="btn btn-primary" data-ref target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
+  </div>
+</header>
+<div class="top"><div class="wrap" style="padding-top:0;padding-bottom:0"><div class="tape" id="tape" tabindex="0" aria-label="Market summary"></div></div></div>
+
+<style>
+.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:36px 56px;align-items:center;padding-top:56px;padding-bottom:48px}
+.hero::before{content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:64%;background:radial-gradient(closest-side,rgba(0,188,132,.2),rgba(0,188,132,.06) 55%,transparent);pointer-events:none}
+.hero>*{min-width:0}
+.figure{font-size:clamp(44px,7.9vw,104px);font-weight:800;line-height:.96;letter-spacing:-.05em;margin-top:12px;font-variant-numeric:proportional-nums;overflow-wrap:anywhere}
+.figure .unit{display:inline-block;margin-left:.22em;font-size:.3em;font-weight:700;letter-spacing:0;color:var(--accent)}
+.lede{font-size:16px;line-height:1.55;color:var(--ink-soft);max-width:54ch;margin-top:18px;text-wrap:pretty}
+table.periods{width:100%;max-width:600px;border-collapse:collapse;font-size:13px;margin-top:30px}
+table.periods th,table.periods td{text-align:right;padding:10px 0 10px 16px;border-top:1px solid var(--line);white-space:nowrap;font-weight:400}
+table.periods thead th{border-top:0;padding-top:0}
+table.periods th:first-child,table.periods td:first-child{text-align:left;padding-left:0}
+table.periods tbody th{font-weight:600;color:var(--ink)}
+table.periods tbody tr:first-child th,table.periods tbody tr:first-child td{color:var(--accent);font-weight:600}
+.rings{display:flex;flex-direction:column;align-items:center;gap:22px}
+.ring-box{position:relative;width:min(320px,80vw)}
+.ring-box svg{display:block;overflow:visible}
+.ring-box circle.arc{transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
+.ring-box circle.glow{filter:drop-shadow(0 0 9px rgba(0,188,132,.7))}
+.ring-box .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px}
+.ring-box .mid b{font-size:46px;font-weight:800;letter-spacing:-.045em;line-height:1.05;color:var(--accent);font-variant-numeric:proportional-nums}
+.ring-box .mid span{font-size:12px;color:var(--ink-2);max-width:120px;line-height:1.35}
+.ring-legend{list-style:none;margin:0;padding:0;display:grid;gap:9px;width:100%;max-width:340px;font-size:13px;color:var(--ink-soft)}
+.ring-legend li{display:flex;align-items:center;gap:9px}
+.ring-legend b{margin-left:auto;padding-left:12px;color:var(--ink);font-weight:600;white-space:nowrap}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+@media (max-width:940px){.hero{grid-template-columns:1fr;padding-top:36px;padding-bottom:32px}.hero::before{inset:auto 0 0 0;width:100%;height:60%}}
+@media (max-width:430px){table.periods{font-size:12px}table.periods th,table.periods td{padding-left:8px}}
+</style>
+<section class="hero wrap">
+  <div>
+    <p class="lbl">Bought back by Extended since Nov 30, 2026</p>
+    <h1 class="figure"><span id="hXten"></span><span class="unit">XTEN</span></h1>
+    <p class="lede" id="hLede"></p>
+    <table class="periods">
+      <thead><tr><th class="lbl" scope="col">Period</th><th class="lbl" scope="col">XTEN bought</th><th class="lbl" scope="col">USD spent</th><th class="lbl" scope="col">Avg price</th></tr></thead>
+      <tbody id="perBody"></tbody>
+    </table>
+  </div>
+  <div class="rings">
+    <div class="ring-box" id="rings" role="img"></div>
+    <ul class="ring-legend" id="ringLegend"></ul>
+  </div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stat{background:#0a0a0a;padding:18px 20px;min-width:0}
+.stat .v{font-size:22px;font-weight:700;line-height:1.2;margin-top:6px;letter-spacing:-.025em;font-variant-numeric:proportional-nums}
+.stat .s{font-size:12px;color:var(--ink-2);margin-top:3px}
+.delta{color:var(--accent);font-weight:600}
+.note{color:var(--ink-2);font-size:12px;margin-top:12px;max-width:110ch}
+@media (max-width:1020px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:14px 14px}.stat .v{font-size:19px}}
+</style>
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+  <p class="note" id="note"></p>
+</div>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.chart-host{margin-top:14px;min-height:250px}
+.chart-host svg{display:block;max-width:100%}
+.chart-host text{font-family:Inter,system-ui,sans-serif;fill:rgba(255,255,255,.46);font-size:11px}
+.chart-host text.lab{fill:#ededed;font-weight:600}
+.chart-host .hit{fill:transparent;outline:none}
+.chart-host .bar.on path{filter:brightness(1.25)}
+.chart-host .hit:focus-visible{stroke:var(--accent);stroke-width:2}
+details.tv{margin-top:10px;font-size:12px}
+details.tv summary{cursor:pointer;color:var(--ink-2)}
+details.tv table{margin-top:8px;border-collapse:collapse}
+details.tv td,details.tv th{padding:3px 18px 3px 0;text-align:left;font-weight:400}
+details.tv th{color:var(--ink-2)}
+@media (max-width:940px){.two{grid-template-columns:1fr}}
+</style>
+<section class="two wrap" id="charts">
+  <article class="card">
+    <h2>Daily buyback spend</h2>
+    <p class="lbl" style="margin-top:4px">US dollars per UTC day</p>
+    <div class="chart-host" id="spendChart"></div>
+  </article>
+  <article class="card">
+    <h2>XTEN price and the average buy price</h2>
+    <p class="lbl" style="margin-top:4px">US dollars, 3-hour closes on Extended spot</p>
+    <div class="chart-host" id="priceChart"></div>
+    <details class="tv"><summary>Daily closes as a table</summary><table id="priceTable"></table></details>
+  </article>
+</section>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.scroll{overflow-x:auto}
+table.days{width:100%;border-collapse:collapse;min-width:520px;margin-top:10px;font-size:13px}
+table.days th,table.days td{padding:10px 0 10px 16px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;font-weight:400}
+table.days thead th{border-top:0}
+table.days th:first-child,table.days td:first-child{text-align:left;padding-left:0;width:1%}
+table.days td:first-child{font-weight:600}
+table.days td.barcell{width:34%;padding-left:18px}
+table.days td.barcell i{display:block;height:6px;min-width:2px;border-radius:3px;background:linear-gradient(90deg,#00865f,#12d99b)}
+table.days tbody tr:hover td{background:rgba(255,255,255,.03)}
+table.days tfoot td{font-weight:700;border-top:1px solid var(--rim)}
+table.days tfoot td:nth-child(n+3){color:var(--accent)}
+.more{margin-top:12px;min-height:32px;padding:6px 12px;font-size:12px}
+.facts{margin:10px 0 0;padding:0;list-style:none}
+.facts li{padding:12px 0;border-top:1px solid var(--line);color:var(--ink-soft);font-size:13px;line-height:1.55}
+.facts li:first-child{border-top:0;padding-top:4px}
+.facts li b{color:var(--ink);font-weight:600}
+@media (max-width:940px){.lower{grid-template-columns:1fr}}
+</style>
+<section class="lower wrap">
+  <article class="card">
+    <h2>Daily purchases</h2>
+    <div class="scroll">
+      <table class="days">
+        <thead><tr><th class="lbl" scope="col">Day (UTC)</th><th scope="col"><span class="lbl" style="position:absolute;clip:rect(0 0 0 0)">Relative spend</span></th><th class="lbl" scope="col">USD spent</th><th class="lbl" scope="col">XTEN bought</th><th class="lbl" scope="col">Avg price</th><th class="lbl" scope="col">Running total</th></tr></thead>
+        <tbody id="daysBody"></tbody>
+        <tfoot id="daysFoot"></tfoot>
+      </table>
+    </div>
+    <button class="btn more" id="moreBtn" type="button" hidden></button>
+  </article>
+  <article class="card">
+    <h2>Did you know?</h2>
+    <ul class="facts" id="facts"></ul>
+  </article>
+</section>
+
+<style>
+.cta{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;padding:26px;border-color:rgba(0,188,132,.32);background:radial-gradient(120% 160% at 0% 0%,rgba(0,188,132,.2),rgba(0,188,132,.03) 60%)}
+.cta .txt{flex:1 1 320px;min-width:0}
+.cta h2{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.cta p{color:var(--ink-soft);margin-top:5px;font-size:13px}
+.cta .row{display:flex;flex-wrap:wrap;gap:8px}
+.cta textarea{flex:1 1 100%;width:100%;min-height:110px;border-radius:8px;border:1px solid var(--line);background:#000;color:var(--ink-soft);font:400 12px/1.5 ui-monospace,Menlo,monospace;padding:10px}
+.foot{margin-top:30px;border-top:1px solid var(--line);padding-top:20px;padding-bottom:48px;color:var(--ink-2);font-size:12px}
+.foot p{max-width:100ch;margin-bottom:8px}
+.foot code{font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow-wrap:anywhere;color:var(--ink-soft)}
+</style>
+<div class="wrap">
+  <section class="card cta">
+    <div class="txt">
+      <h2>XTEN trades where the buyback runs</h2>
+      <p>Extended spot is the market these purchases are made on. The button is a referral link.</p>
+    </div>
+    <div class="row">
+      <a class="btn btn-primary" data-ref target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
+      <a class="btn" id="shareX" target="_blank" rel="noopener">Share on X</a>
+      <button class="btn" id="copyBtn" type="button">Copy summary</button>
+    </div>
+    <textarea id="shareText" readonly hidden aria-label="Summary to share"></textarea>
+  </section>
+</div>
+<footer class="foot wrap">
+  <p>Daily totals up to the morning of Dec 9 are the figures Extended published in its <a href="https://docs.extended.exchange/xten/issuer-and-white-paper" target="_blank" rel="noopener">issuer disclosures</a>. Later purchases are read from the buyback account on the <a href="https://explorer.arc.extended.exchange" target="_blank" rel="noopener">Extended explorer</a> (account 433711, owner <code>0x4f0dfc01c4519977c8f6716bfb4850a639bbef15</code>) and have not yet been confirmed by Extended.</p>
+  <p id="supplyNote"></p>
+  <p>Community tracker by <a href="https://x.com/Hundert1000" target="_blank" rel="noopener">@Hundert1000</a>, who holds XTEN. Not affiliated with or endorsed by Extended. The trade buttons are referral links. Nothing here is investment advice.</p>
+</footer>
+
+<script>
+/* ---------- settings ---------- */
+const DATA_URL = "data.json";   // refreshed separately from the page
+const REF_URL  = "https://app.extended.exchange/join/HUNDERT";
+const SITE_URL = "";            // public address of this page, added to the share text
+
+/* ---------- snapshot used until data.json loads ---------- */
+let DATA = /*__DATA__*/;
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const S = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const H = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const int = n => Math.round(n).toLocaleString("en-US");
+const usd0 = n => "$" + Math.round(n).toLocaleString("en-US");
+const px = n => "$" + n.toFixed(4);
+const pct = (n, d = 2) => (n * 100).toFixed(d) + "%";
+const compact = n => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 1 : 2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e5 || n % 1000 === 0 ? 0 : 1) + "K" : String(Math.round(n));
+const cusd = n => "$" + compact(n);
+const dShort = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+const dLong = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+const tShort = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: false });
+const iso = t => new Date(t * 1000).toISOString().slice(0, 10);
+const dayLabel = d => dShort.format(new Date(d + "T00:00:00Z"));
+const stamp = t => dShort.format(new Date(t * 1000)) + ", " + tShort.format(new Date(t * 1000)) + " UTC";
+const niceStep = raw => { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+const GREEN = "#00bc84";
+let showAll = false;
+
+/* ---------- tooltip ---------- */
+const tip = $("tip");
+function showTip(x, y, build) {
+  tip.textContent = ""; build(tip); tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let L = x + 14, T = y - r.height - 12;
+  if (L + r.width > innerWidth - 8) L = x - r.width - 14;
+  if (L < 8) L = 8;
+  if (T < 8) T = y + 18;
+  tip.style.left = L + "px"; tip.style.top = T + "px";
+}
+function hideTip() { tip.hidden = true; }
+function tipRow(parent, color, value, label) {
+  const row = H("div", null, "t-row");
+  if (color) { const k = H("span", null, "t-key"); k.style.background = color; row.appendChild(k); }
+  row.appendChild(H("b", value)); row.appendChild(H("span", label, "l")); parent.appendChild(row);
+}
+
+/* ---------- model ---------- */
+let M = {};
+function model(D) {
+  const by = new Map();
+  for (const d of D.days || []) by.set(d[0], { xten: d[1], usd: d[2] });
+  for (const f of D.fills || []) { const k = iso(f[0]); const o = by.get(k) || { xten: 0, usd: 0 }; o.xten += f[1]; o.usd += f[2]; by.set(k, o); }
+  const rows = [...by].map(([date, o]) => ({ date, xten: o.xten, usd: o.usd })).sort((a, b) => a.date < b.date ? -1 : 1);
+  let cum = 0; for (const r of rows) { cum += r.xten; r.cum = cum; }
+  const sum = list => list.reduce((a, r) => ({ xten: a.xten + r.xten, usd: a.usd + r.usd }), { xten: 0, usd: 0 });
+  const all = sum(rows);
+  const today = iso(D.asOf), yest = iso(D.asOf - 86400), wk = iso(D.asOf - 6 * 86400);
+  const periods = [["Today (UTC)", sum(rows.filter(r => r.date === today))], ["Yesterday", sum(rows.filter(r => r.date === yest))], ["Last 7 days", sum(rows.filter(r => r.date >= wk))], ["All time", all]];
+  const fb = new Date(D.burnStart * 1000);
+  const soft = new Date(Date.UTC(fb.getUTCFullYear(), fb.getUTCMonth() + 3, fb.getUTCDate()));
+  const hard = new Date(D.hardDeadline + "T00:00:00Z");
+  const end = soft < hard ? soft : hard;
+  const now = Math.max(Date.now(), D.asOf * 1000);
+  const daysLeft = Math.max(0, Math.ceil((end - now) / 864e5));
+  const left = Math.max(0, D.budget - all.usd);
+  M = { D, rows, all, periods, end, daysLeft, left, avg: all.usd / all.xten, circ: D.supply.circulating, max: D.supply.max,
+        price: D.price, hypX: left / D.price, series: D.priceSeries };
+}
+
+/* ---------- text ---------- */
+function renderText() {
+  const { all, avg, circ, max, price, left, end, daysLeft, hypX, D, rows } = M;
+  const up = price / avg - 1, bud = "$" + (D.budget / 1e6).toLocaleString("en-US") + "M", perDay = all.usd / rows.length;
+  $("fresh").textContent = "Data as of " + stamp(D.asOf);
+  $("hXten").textContent = int(all.xten);
+  $("hLede").textContent = "Extended has spent " + usd0(all.usd) + " buying its own token on the open market, at an average of " + px(avg) + ". XTEN trades at " + px(price) + " now.";
+
+  const tape = $("tape"); tape.textContent = "";
+  for (const [k, val] of [["XTEN price", px(price)], ["Market cap", cusd(price * circ)], ["FDV", cusd(price * max)], ["Circulating supply", compact(circ) + " XTEN"], ["Buyback budget", bud], ["Budget left vs market cap", pct(left / (price * circ), 1)]]) {
+    const d = H("div"); d.appendChild(H("span", k, "lbl")); d.appendChild(H("b", val)); tape.appendChild(d);
+  }
+
+  const pb = $("perBody"); pb.textContent = "";
+  for (const [name, s] of M.periods) { const tr = H("tr"); const th = H("th", name); th.scope = "row"; tr.appendChild(th); tr.appendChild(H("td", int(s.xten))); tr.appendChild(H("td", usd0(s.usd))); tr.appendChild(H("td", s.xten ? px(s.usd / s.xten) : "n/a")); pb.appendChild(tr); }
+
+  const stats = $("stats"); stats.textContent = "";
+  const stat = (label, value, sub) => { const d = H("div", null, "stat"); d.appendChild(H("div", label, "lbl")); d.appendChild(H("div", value, "v")); const s = H("div", null, "s"); if (typeof sub === "string") s.textContent = sub; else s.appendChild(sub); d.appendChild(s); stats.appendChild(d); };
+  const dl = document.createDocumentFragment();
+  dl.appendChild(H("span", (up >= 0 ? "▲ " : "▼ ") + pct(Math.abs(up), 1), up >= 0 ? "delta" : ""));
+  dl.appendChild(document.createTextNode(up >= 0 ? " vs market price" : " vs market price"));
+  stat("Spent so far", cusd(all.usd), "of a " + bud + " budget");
+  stat("Average buy price", px(avg), dl);
+  stat("Budget left", cusd(left), pct(left / D.budget, 1) + " of the budget");
+  stat("Window ends", dLong.format(end), daysLeft + " days left");
+  stat("Average per day", cusd(perDay), "over " + rows.length + " buying days");
+  stat("Pace for the rest", daysLeft ? cusd(left / daysLeft) + " a day" : "n/a", "to finish by " + dShort.format(end));
+  $("note").textContent = "XTEN bought from " + dayLabel(iso(D.burnStart)) + " on is to be burned. Daily buys are capped at 25% of average daily volume. Extended's terms let it spend less than the budget and say the buyback is not meant to support the price.";
+
+  const facts = $("facts"); facts.textContent = "";
+  const addFact = (...parts) => { const li = H("li"); parts.forEach((p, i) => li.appendChild(i % 2 ? H("b", p) : document.createTextNode(p))); facts.appendChild(li); };
+  const worth = all.xten * price, pnl = worth - all.usd;
+  if (D.holderRank === 1) addFact("The buyback is the ", "largest holder of XTEN on the Extended exchange", ". Its tokens are worth ", cusd(worth), " at today's price.");
+  else if (D.holderRank) addFact("The buyback would rank ", "#" + D.holderRank, " among XTEN holders on the Extended exchange, with tokens worth ", cusd(worth), ".");
+  addFact("The average cost of the buyback is ", px(avg), ". At today's price the bought tokens are ", (pnl >= 0 ? "up " : "down ") + cusd(Math.abs(pnl)), ".");
+  addFact("The unspent budget of ", cusd(left), " equals ", pct(left / (price * circ), 1), " of XTEN's market cap.");
+  addFact("At the average pace so far, ", cusd(perDay) + " a day", ", the remaining budget would last about ", Math.round(left / perDay) + " days", ".");
+  const peak = rows.reduce((a, r) => r.usd > a.usd ? r : a, rows[0]);
+  addFact("The biggest buying day so far was ", dayLabel(peak.date), ": ", int(peak.xten) + " XTEN", " for " + usd0(peak.usd) + ".");
+  addFact("So far ", pct(all.usd / D.budget, 1), " of the budget bought ", pct(all.xten / circ), " of the circulating supply.");
+
+  $("supplyNote").textContent = "Circulating supply is taken as about " + int(circ) + " XTEN and maximum supply as " + int(max) + " XTEN. Market cap and FDV use the last spot price on Extended. The pale arc in the ring is an illustration of what the unspent budget would buy at today's price. Days are UTC.";
+
+  const lines = [
+    "Extended $XTEN buyback so far",
+    "",
+    int(all.xten) + " XTEN bought for " + cusd(all.usd),
+    "Average price " + px(avg) + ", market " + px(price),
+    pct(all.xten / circ) + " of circulating supply",
+    "Budget left: " + cusd(left) + " of " + bud + " (about " + pct(hypX / circ, 1) + " of supply at today's price)"
+  ];
+  if (SITE_URL) lines.push("", SITE_URL);
+  const text = lines.join("\n");
+  $("shareText").value = text;
+  $("shareX").href = "https://x.com/intent/post?text=" + encodeURIComponent(text);
+  document.querySelectorAll("[data-ref]").forEach(a => a.href = REF_URL);
+}
+
+/* ---------- rings ---------- */
+function renderRings() {
+  const { all, circ, hypX, D } = M;
+  const used = Math.min(1, all.usd / D.budget), share = Math.min(1, all.xten / circ), proj = Math.min(1, (all.xten + hypX) / circ);
+  const host = $("rings"), leg = $("ringLegend"); host.textContent = ""; leg.textContent = "";
+  host.setAttribute("aria-label", pct(share) + " of circulating supply bought back. Spending the rest of the budget at today's price would add about " + pct(proj - share, 1) + ". " + pct(used, 1) + " of the budget is spent.");
+  const SW = 20, svg = S("svg", { viewBox: "0 0 320 320", width: "100%" }, host);
+  const arcs = [];
+  const track = r => S("circle", { cx: 160, cy: 160, r, fill: "none", stroke: "rgba(255,255,255,.07)", "stroke-width": SW }, svg);
+  const arc = (r, frac, color, cls) => { const C = 2 * Math.PI * r, len = Math.max(0.01, frac * C - SW);
+    const c = S("circle", { cx: 160, cy: 160, r, fill: "none", stroke: color, "stroke-width": SW, "stroke-linecap": "round", "stroke-dasharray": "0.01 " + C, "stroke-dashoffset": -SW / 2, transform: "rotate(-90 160 160)", class: "arc " + (cls || "") }, svg);
+    arcs.push([c, len + " " + C]); };
+  track(140); track(110);
+  arc(140, used, "#ededed");
+  arc(110, proj, "rgba(0,188,132,.36)");
+  arc(110, share, GREEN, "glow");
+  requestAnimationFrame(() => requestAnimationFrame(() => arcs.forEach(([c, d]) => c.setAttribute("stroke-dasharray", d))));
+  const mid = H("div", null, "mid"); mid.appendChild(H("b", pct(share))); mid.appendChild(H("span", "of circulating supply bought back")); host.appendChild(mid);
+  const row = (color, label, value) => { const li = H("li"); const sw = H("span", null, "swatch"); sw.style.background = color; li.appendChild(sw); li.appendChild(document.createTextNode(label)); li.appendChild(H("b", value)); leg.appendChild(li); };
+  row(GREEN, "Bought back, share of circulating supply", pct(share));
+  row("rgba(0,188,132,.36)", "What the unspent budget adds at today's price", "+" + pct(proj - share, 1));
+  row("#ededed", "Budget spent", pct(used, 1));
+}
+
+/* ---------- daily spend chart ---------- */
+function drawSpend() {
+  const host = $("spendChart"); host.textContent = "";
+  const W = Math.max(280, host.clientWidth), Ht = 250, m = { t: 24, r: 8, b: 26, l: 46 };
+  const svg = S("svg", { width: W, height: Ht, viewBox: "0 0 " + W + " " + Ht, role: "group", "aria-label": "Daily buyback spend in US dollars" }, host);
+  const defs = S("defs", {}, svg), gr = S("linearGradient", { id: "gBar", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  S("stop", { offset: 0, "stop-color": "#17dfa1" }, gr); S("stop", { offset: 1, "stop-color": "#00865f" }, gr);
+  const days = M.rows, maxV = Math.max(1, ...days.map(d => d.usd));
+  const step = niceStep(maxV / 3), top = Math.ceil(maxV / step) * step;
+  const y = v => m.t + (Ht - m.t - m.b) * (1 - v / top);
+  for (let v = 0; v <= top + 1e-9; v += step) {
+    S("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.07)", "stroke-width": 1 }, svg);
+    S("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = v === 0 ? "0" : cusd(v);
+  }
+  const band = (W - m.l - m.r) / days.length, bw = Math.max(2, Math.min(24, band - 2));
+  const every = Math.max(1, Math.ceil(58 / band));
+  const peak = days.reduce((a, d) => d.usd > a.usd ? d : a, days[0]), lastDay = days[days.length - 1];
+  days.forEach((d, i) => {
+    const cx = m.l + band * (i + .5), x0 = cx - bw / 2, x1 = cx + bw / 2, yb = y(0);
+    const g = S("g", { class: "bar" }, svg);
+    const h = Math.max(2, y(0) - y(d.usd)), yt = yb - h, r = Math.min(4, bw / 2, h);
+    S("path", { d: "M" + x0 + " " + yb + "V" + (yt + r) + "Q" + x0 + " " + yt + " " + (x0 + r) + " " + yt + "H" + (x1 - r) + "Q" + x1 + " " + yt + " " + x1 + " " + (yt + r) + "V" + yb + "Z", fill: "url(#gBar)" }, g);
+    if (d === peak || (d === lastDay && band >= 40)) S("text", { x: cx, y: yt - 6, "text-anchor": "middle", class: "lab" }, svg).textContent = cusd(d.usd);
+    if (i % every === 0) S("text", { x: cx, y: Ht - 8, "text-anchor": "middle" }, svg).textContent = dayLabel(d.date);
+    const hit = S("rect", { class: "hit", x: m.l + band * i, y: m.t, width: band, height: Ht - m.t - m.b, tabindex: 0, role: "img", "aria-label": dayLabel(d.date) + ": " + usd0(d.usd) + " spent, " + int(d.xten) + " XTEN bought" }, svg);
+    const say = (cxp, cyp) => { g.classList.add("on"); showTip(cxp, cyp, t => {
+      t.appendChild(H("div", dayLabel(d.date) + " (UTC)", "t-head"));
+      tipRow(t, GREEN, usd0(d.usd), "spent"); tipRow(t, null, int(d.xten), "XTEN bought"); tipRow(t, null, px(d.usd / d.xten), "average price");
+    }); };
+    hit.addEventListener("pointermove", ev => say(ev.clientX, ev.clientY));
+    hit.addEventListener("pointerleave", () => { g.classList.remove("on"); hideTip(); });
+    hit.addEventListener("focus", () => { const rc = hit.getBoundingClientRect(); say(rc.left + rc.width / 2, rc.top + 20); });
+    hit.addEventListener("blur", () => { g.classList.remove("on"); hideTip(); });
+  });
+}
+
+/* ---------- price chart ---------- */
+function drawPrice() {
+  const host = $("priceChart"); host.textContent = "";
+  const pts = M.series, avg = M.avg;
+  const W = Math.max(280, host.clientWidth), Ht = 250, m = { t: 24, r: 74, b: 26, l: 46 };
+  const svg = S("svg", { width: W, height: Ht, viewBox: "0 0 " + W + " " + Ht, role: "img", tabindex: 0, "aria-label": "XTEN price over time against the average buy price of " + px(avg) + ". Use the arrow keys to read values." }, host);
+  const defs = S("defs", {}, svg), gr = S("linearGradient", { id: "gArea", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  S("stop", { offset: 0, "stop-color": GREEN, "stop-opacity": .28 }, gr); S("stop", { offset: 1, "stop-color": GREEN, "stop-opacity": 0 }, gr);
+  const vals = pts.map(p => p[1]).concat(avg), lo = Math.min(...vals), hi = Math.max(...vals);
+  const step = niceStep((hi - lo) / 4), y0 = Math.floor(lo / step + 1e-9) * step, y1 = Math.ceil(hi / step - 1e-9) * step;
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  const x = t => m.l + (W - m.l - m.r) * (t - t0) / (t1 - t0 || 1);
+  const y = v => m.t + (Ht - m.t - m.b) * (1 - (v - y0) / (y1 - y0));
+  const nT = Math.round((y1 - y0) / step);
+  for (let i = 0; i <= nT; i++) { const v = y0 + i * step;
+    S("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: i === 0 ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.07)", "stroke-width": 1 }, svg);
+    S("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = "$" + v.toFixed(2);
+  }
+  const dayPx = (W - m.l - m.r) * 86400 / (t1 - t0 || 1), every = Math.max(1, Math.ceil(58 / dayPx));
+  let di = 0;
+  for (let t = Math.ceil(t0 / 86400) * 86400; t <= t1; t += 86400, di++) if (di % every === 0 && x(t) < W - m.r - 16) S("text", { x: x(t), y: Ht - 8, "text-anchor": "middle" }, svg).textContent = dShort.format(new Date(t * 1000));
+  const line = pts.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1)).join("");
+  S("path", { d: line + "L" + x(t1).toFixed(1) + " " + y(y0) + "L" + x(t0).toFixed(1) + " " + y(y0) + "Z", fill: "url(#gArea)" }, svg);
+  S("line", { x1: m.l, x2: W - m.r, y1: y(avg), y2: y(avg), stroke: "rgba(255,255,255,.5)", "stroke-width": 1 }, svg);
+  S("path", { d: line, fill: "none", stroke: GREEN, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  const lp = pts[pts.length - 1], ex = x(lp[0]), ey = y(lp[1]), ay = y(avg);
+  S("circle", { cx: ex, cy: ey, r: 5, fill: GREEN, stroke: "#0b0b0b", "stroke-width": 2 }, svg);
+  let ly = ey + 4, ry = ay + 4;
+  if (Math.abs(ey - ay) < 30) { if (ey <= ay) { ly = ey - 6; ry = ay + 16; } else { ly = ey + 16; ry = ay - 18; } }
+  S("text", { x: ex + 10, y: ly, class: "lab" }, svg).textContent = px(lp[1]);
+  S("text", { x: ex + 10, y: ry }, svg).textContent = "Avg buy";
+  S("text", { x: ex + 10, y: ry + 14, class: "lab" }, svg).textContent = px(avg);
+  const cross = S("line", { y1: m.t, y2: Ht - m.b, stroke: "rgba(255,255,255,.24)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const dot = S("circle", { r: 5, fill: GREEN, stroke: "#0b0b0b", "stroke-width": 2, visibility: "hidden" }, svg);
+  let cur = pts.length - 1;
+  const at = (i, cxp, cyp) => { cur = i; const p = pts[i]; cross.setAttribute("x1", x(p[0])); cross.setAttribute("x2", x(p[0])); cross.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(p[0])); dot.setAttribute("cy", y(p[1])); dot.setAttribute("visibility", "visible");
+    showTip(cxp, cyp, t => { t.appendChild(H("div", stamp(p[0]), "t-head")); tipRow(t, GREEN, px(p[1]), "XTEN price"); const df = p[1] / avg - 1; tipRow(t, "rgba(255,255,255,.5)", (df >= 0 ? "+" : "") + (df * 100).toFixed(1) + "%", "vs average buy price"); }); };
+  const off = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); };
+  const ov = S("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, fill: "transparent" }, svg);
+  ov.addEventListener("pointermove", ev => { const r = svg.getBoundingClientRect(); const tx = t0 + (ev.clientX - r.left - m.l) / (W - m.l - m.r) * (t1 - t0); let bi = 0, bd = Infinity; pts.forEach((p, i) => { const dd = Math.abs(p[0] - tx); if (dd < bd) { bd = dd; bi = i; } }); at(bi, ev.clientX, ev.clientY); });
+  ov.addEventListener("pointerleave", off);
+  const kb = i => { const r = svg.getBoundingClientRect(); at(i, r.left + x(pts[i][0]), r.top + y(pts[i][1])); };
+  svg.addEventListener("focus", () => kb(cur));
+  svg.addEventListener("blur", off);
+  svg.addEventListener("keydown", ev => { if (ev.key === "ArrowLeft") { kb(Math.max(0, cur - 1)); ev.preventDefault(); } if (ev.key === "ArrowRight") { kb(Math.min(pts.length - 1, cur + 1)); ev.preventDefault(); } });
+
+  const tb = $("priceTable"); tb.textContent = "";
+  const hr = H("tr"); hr.appendChild(H("th", "Day (UTC)")); hr.appendChild(H("th", "Close")); hr.appendChild(H("th", "vs average buy price")); tb.appendChild(hr);
+  const closes = new Map(); for (const p of pts) closes.set(iso(p[0]), p[1]);
+  for (const [d, c] of closes) { const tr = H("tr"); tr.appendChild(H("td", dayLabel(d))); tr.appendChild(H("td", px(c))); const df = c / avg - 1; tr.appendChild(H("td", (df >= 0 ? "+" : "") + (df * 100).toFixed(1) + "%")); tb.appendChild(tr); }
+}
+
+/* ---------- table ---------- */
+function renderTable() {
+  const body = $("daysBody"), foot = $("daysFoot"), btn = $("moreBtn"); body.textContent = ""; foot.textContent = "";
+  const LIMIT = 10, desc = M.rows.slice().reverse(), maxU = Math.max(1, ...desc.map(r => r.usd));
+  desc.forEach((r, i) => {
+    const tr = H("tr"); if (i >= LIMIT && !showAll) tr.hidden = true;
+    tr.appendChild(H("td", dayLabel(r.date)));
+    const bc = H("td", null, "barcell"), bar = H("i"); bar.style.width = Math.max(1, r.usd / maxU * 100) + "%"; bc.appendChild(bar); tr.appendChild(bc);
+    tr.appendChild(H("td", usd0(r.usd))); tr.appendChild(H("td", int(r.xten))); tr.appendChild(H("td", px(r.usd / r.xten))); tr.appendChild(H("td", int(r.cum))); body.appendChild(tr);
+  });
+  const tr = H("tr"); tr.appendChild(H("td", "Total")); tr.appendChild(H("td", "")); tr.appendChild(H("td", usd0(M.all.usd))); tr.appendChild(H("td", int(M.all.xten))); tr.appendChild(H("td", px(M.avg))); tr.appendChild(H("td", "")); foot.appendChild(tr);
+  btn.hidden = desc.length <= LIMIT;
+  btn.textContent = showAll ? "Show the last " + LIMIT + " days" : "Show all " + desc.length + " days";
+}
+$("moreBtn").addEventListener("click", () => { showAll = !showAll; renderTable(); });
+
+/* ---------- boot ---------- */
+function renderAll() { model(DATA); renderText(); renderRings(); drawSpend(); drawPrice(); renderTable(); }
+renderAll();
+let raf = 0;
+new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { drawSpend(); drawPrice(); }); }).observe($("charts"));
+$("copyBtn").addEventListener("click", async () => {
+  const b = $("copyBtn"), ta = $("shareText");
+  try { await navigator.clipboard.writeText(ta.value); b.textContent = "Copied"; }
+  catch (e) { ta.hidden = false; ta.focus(); ta.select(); b.textContent = "Select and copy"; }
+  setTimeout(() => b.textContent = "Copy summary", 1800);
+});
+async function refresh() {
+  try { const r = await fetch(DATA_URL, { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); if (j && j.days && j.asOf >= DATA.asOf) { DATA = j; renderAll(); } } catch (e) {}
+}
+if (DATA_URL) { refresh(); setInterval(refresh, 120000); }
+</script>
+</body>
+</html>
