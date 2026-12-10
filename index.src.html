@@ -490,7 +490,7 @@ function renderText() {
   addFact("The biggest buying day so far was ", dayLabel(peak.date), ": ", int(peak.xten) + " XTEN", " for " + usd0(peak.usd) + ".");
   addFact("So far ", pct(all.usd / D.budget, 1), " of the budget bought ", pct(all.xten / circ), " of the circulating supply.");
 
-  $("supplyNote").textContent = "Circulating supply is taken as about " + int(circ) + " XTEN and maximum supply as " + int(max) + " XTEN. Market cap and FDV use the last spot price on Extended. The pale arc in the ring is an illustration of what the unspent budget would buy at today's price. Days are UTC." + (stk ? " Staked XTEN is the amount held in Extended's staking contract on Arc, read through the Arc explorer. XTEN waiting in the unstaking queue is not counted as staked." : "");
+  $("supplyNote").textContent = "Circulating supply is taken as " + int(circ) + " XTEN, the community allocation that Extended's tokenomics unlock in full at launch, and maximum supply as " + int(max) + " XTEN. Market cap and FDV use the last spot price on Extended. The pale arc in the ring is an illustration of what the unspent budget would buy at today's price. Days are UTC." + (stk ? " Staked XTEN is the amount held in Extended's staking contract on Arc, read through the Arc explorer. XTEN waiting in the unstaking queue is not counted as staked." : "");
 
   const lines = [
     "Extended $XTEN buyback so far",
