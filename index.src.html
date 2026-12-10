@@ -321,7 +321,7 @@ function renderText() {
   stat("Window ends", dLong.format(end), daysLeft + " days left");
   stat("Average per day", cusd(perDay), "over " + rows.length + " buying days");
   stat("Pace for the rest", daysLeft ? cusd(left / daysLeft) + " a day" : "n/a", "to finish by " + dShort.format(end));
-  $("note").textContent = "XTEN bought from " + dayLabel(iso(D.burnStart)) + " on is to be burned. Daily buys are capped at 25% of average daily volume. Extended's terms let it spend less than the budget and say the buyback is not meant to support the price.";
+  $("note").textContent = "XTEN bought from " + dayLabel(iso(D.burnStart)) + " on is to be burned. Daily buys are capped at 25% of average daily volume. Extended's terms let it spend less than the budget, but it can also raise the budget, and in my opinion it will end up spending more.";
 
   const facts = $("facts"); facts.textContent = "";
   const addFact = (...parts) => { const li = H("li"); parts.forEach((p, i) => li.appendChild(i % 2 ? H("b", p) : document.createTextNode(p))); facts.appendChild(li); };
