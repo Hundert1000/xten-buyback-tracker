@@ -59,22 +59,47 @@ for (const e of pos.effects || []) {
   flow.set(k, (flow.get(k) || 0) + amt);
 }
 
+// XTEN can leave the buyback account without being sold: it is moved to the owner's second account and sent on from
+// there (staking, withdrawal). What arrived in the second account in a settlement = its balance change, plus what it
+// sent out, minus what it received from outside, in that settlement.
+const SECOND = 433638;
+const moved = new Map(), movedAt = new Map();   // settlement -> XTEN moved out of the buyback account, and when
+try {
+  const p2 = await get("/api/positions/" + SECOND);
+  const h2 = (p2.history || []).filter(h => h.asset == XTEN).sort((a, b) => a.settle - b.settle);
+  const net = new Map();
+  let pb = null;
+  for (const h of h2) { const b = Number(h.balance); if (pb !== null) net.set(h.settle, (net.get(h.settle) || 0) + (b - pb)); pb = b; movedAt.set(h.settle, h.t); }
+  for (const e of p2.effects || []) {
+    const d = e.data || {};
+    if (d.asset != XTEN || e.settle === undefined) continue;
+    const amt = e.kind === "deposit" ? -Number(d.quantized_amount) : /^withdrawal/.test(e.kind || "") ? Number(d.amount) : 0;
+    if (amt) { net.set(e.settle, (net.get(e.settle) || 0) + amt); movedAt.set(e.settle, e.t); }
+  }
+  for (const [s, v] of net) if (v > 0) moved.set(s, v / 1e6);
+} catch (e) { console.warn("second account not read:", e.message); }
+
 const lastT = data.lastFillT ?? Math.max(data.burnStart - 1, ...data.fills.map(f => f[0]));
+// change of the XTEN balance per settlement since the last recorded purchase
+const xDelta = new Map(), when = new Map();
 let prev = hx.length && hx[0].t > lastT ? (data.acctXten ?? null) : null;   // history window may start after our last run
-const added = [];
 for (const h of hx) {
   const bal = Number(h.balance) / 1e6;
-  if (h.t > lastT && prev !== null) {
-    const dx = bal - prev - (flow.get(XTEN + ":" + h.settle) || 0) / 1e6;
-    const raw = usdcDelta.get(h.settle);
-    const du = raw === undefined ? undefined : raw - (flow.get(USDC + ":" + h.settle) || 0);
-    if (dx > 0 && du !== undefined && du < 0) {
-      const usd = -du / 1e6, fillPx = usd / dx, ref = priceAt.get(h.settle) ?? data.price;
-      if (fillPx > ref * 0.5 && fillPx < ref * 2) added.push([h.t, +dx.toFixed(2), +usd.toFixed(4)]);
-      else console.warn("skipped odd fill", h.t, dx, usd);
-    }
-  }
+  if (h.t > lastT && prev !== null) { xDelta.set(h.settle, bal - prev); when.set(h.settle, h.t); }
   prev = bal;
+}
+for (const h of hu) if (h.t > lastT) when.set(h.settle, h.t);
+const added = [];
+for (const settle of [...when.keys()].sort((a, b) => a - b)) {
+  // bought = balance change, corrected for anything that entered or left the account in the same settlement
+  const dx = (xDelta.get(settle) || 0) - (flow.get(XTEN + ":" + settle) || 0) / 1e6 + (moved.get(settle) || 0);
+  const raw = usdcDelta.get(settle);
+  const du = raw === undefined ? undefined : raw - (flow.get(USDC + ":" + settle) || 0);
+  if (dx > 0 && du !== undefined && du < 0) {
+    const usd = -du / 1e6, fillPx = usd / dx, ref = priceAt.get(settle) ?? data.price;
+    if (fillPx > ref * 0.5 && fillPx < ref * 2) added.push([when.get(settle), +dx.toFixed(2), +usd.toFixed(4)]);
+    else console.warn("skipped odd fill", when.get(settle), dx, usd);
+  }
 }
 if (prev !== null) data.acctXten = prev;
 data.fills.push(...added);
@@ -92,11 +117,14 @@ for (const f of data.fills) {
 data.fills = keep.sort((a, b) => a[0] - b[0]);
 data.days = [...days].map(([d, o]) => [d, o[0], o[1]]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 
-// ---- self-check: recorded burn-programme purchases should equal what the account holds plus what left it ----
+// ---- self-check: purchases recorded under the burn programme should equal what the account holds plus what was moved out of it ----
 {
   const recorded = data.days.reduce((s, d) => s + d[1], 0) + data.fills.reduce((s, f) => s + f[1], 0) - (data.staked || 0);
-  const left = (pos.effects || []).filter(e => /^withdrawal/.test(e.kind || "") && e.data && e.data.asset === XTEN).reduce((s, e) => s + Number(e.data.amount) / 1e6, 0);
-  if (data.acctXten != null && Math.abs(recorded - (data.acctXten + left)) > 5) console.warn("check: recorded", recorded, "but the account holds", data.acctXten, "and", left, "was withdrawn");
+  let out = 0;
+  for (const [s, v] of moved) if ((movedAt.get(s) || 0) >= data.burnStart) out += v;
+  out += (pos.effects || []).filter(e => /^withdrawal/.test(e.kind || "") && e.data && e.data.asset === XTEN).reduce((s, e) => s + Number(e.data.amount) / 1e6, 0);
+  data.movedOut = +out.toFixed(2);   // XTEN that has left the buyback account since the burn programme began
+  if (data.acctXten != null && Math.abs(recorded - (data.acctXten + out)) > 5) console.warn("check: recorded", recorded, "but the account holds", data.acctXten, "and", out, "was moved out");
 }
 
 // ---- XTEN staked: read from the staking contract on Arc through the public Arc explorer ----

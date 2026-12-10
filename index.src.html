@@ -274,7 +274,12 @@ details.tv th{color:var(--ink-2)}
 .lsort:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media (hover:hover){.lsort:hover{color:var(--ink)}}
 @media (pointer:coarse){.lsort{padding:12px 0}}
-.ltotal{border-top:1px solid var(--rim);font-weight:500}
+.lbody{border-bottom:1px solid var(--line)}
+/* the total is a band of its own: set apart from the days, heavier figures */
+.ltotal{margin:14px -14px 0;padding:0 16px;min-height:56px;align-content:center;align-items:baseline;border-top:0;border-radius:10px;background:rgba(255,255,255,.065);font-weight:500}
+.ltotal .d{font-size:15px}
+.ltotal .n{font-size:14.5px;font-weight:500}
+.ltotal .note{font-size:12px;font-weight:400;color:var(--ink-2)}
 .lbody .lrow:hover{background:rgba(255,255,255,.03)}
 .more{margin-top:16px}
 @media (max-width:900px){.charts{grid-template-columns:1fr}.chart{padding:0}.chart+.chart{padding:32px 0 0;margin-top:32px;border-left:0;border-top:1px solid var(--line)}}
@@ -289,9 +294,11 @@ details.tv th{color:var(--ink-2)}
   .lsort::before{display:none;border-left-width:3px;border-right-width:3px;border-top-width:4.5px}
   .lhead [aria-sort] .lsort::before{display:block}
   .lrow .d small{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+  .ltotal{margin:12px -10px 0;padding:0 10px;min-height:52px}
+  .ltotal .n{font-size:12.5px}
   .lrow.is-today .d::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;transform:translateY(-1px)}
 }
-@media (max-width:349px){.lrow .n{font-size:11px}}
+@media (max-width:349px){.lrow .n{font-size:11px}.ltotal .n{font-size:11.5px}}
 </style>
 <section class="sec wrap">
   <h2>Day by day</h2>
@@ -673,7 +680,7 @@ function renderLadder() {
     row.appendChild(d); row.appendChild(cell(px(r.usd / r.xten), "n p")); row.appendChild(cell(int(r.xten), "n")); row.appendChild(cell(usd0(r.usd), "n")); row.appendChild(cell(int(r.cum), "n"));
     body.appendChild(row);
   });
-  foot.appendChild(cell("Total", "d", "rowheader")); foot.appendChild(cell(px(M.avg), "n p")); foot.appendChild(cell(int(M.all.xten), "n")); foot.appendChild(cell(usd0(M.all.usd), "n")); foot.appendChild(cell("", "n"));
+  foot.appendChild(cell("Total", "d", "rowheader")); foot.appendChild(cell(px(M.avg), "n p")); foot.appendChild(cell(int(M.all.xten), "n")); foot.appendChild(cell(usd0(M.all.usd), "n")); foot.appendChild(cell(M.rows.length + " buying days", "note"));
   btn.hidden = desc.length <= LIMIT;
   btn.textContent = showAll ? "Show fewer days" : "Show all " + desc.length + " days";
 }
