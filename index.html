@@ -79,6 +79,7 @@ a{color:var(--accent)}
 .by a:hover{color:var(--ink)}
 .fresh{grid-area:fresh;justify-self:end;display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);white-space:nowrap}
 .fresh i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(0,188,132,.18);flex:none}
+.fresh.stale i{background:#d9a441;box-shadow:0 0 0 3px rgba(217,164,65,.2)}
 .top .btn{grid-area:btn;justify-self:end}
 .strip{border-bottom:1px solid var(--line)}
 .tape{display:flex;gap:36px;overflow-x:auto;white-space:nowrap;padding:11px 44px 11px 0;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
@@ -264,6 +265,15 @@ details.tv th{color:var(--ink-2)}
 .lrow .d{font-weight:500}
 .lrow .d small{font-weight:400;font-size:12px;color:var(--ink-2);margin-left:8px}
 .lhead{min-height:34px;border-top:0;font-size:12px;color:var(--ink-2)}
+.lsort{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:8px 0;border-radius:4px}
+.lsort::before{content:"";flex:none;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:5px solid currentColor;opacity:0}
+.lhead>:first-child .lsort{flex-direction:row-reverse}
+.lhead [aria-sort] .lsort{color:var(--ink)}
+.lhead [aria-sort] .lsort::before{opacity:1}
+.lhead [aria-sort="ascending"] .lsort::before{transform:rotate(180deg)}
+.lsort:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (hover:hover){.lsort:hover{color:var(--ink)}}
+@media (pointer:coarse){.lsort{padding:12px 0}}
 .ltotal{border-top:1px solid var(--rim);font-weight:500}
 .lbody .lrow:hover{background:rgba(255,255,255,.03)}
 .more{margin-top:16px}
@@ -271,10 +281,13 @@ details.tv th{color:var(--ink-2)}
 /* phones: four columns, a fixed first one so the day never runs into the price */
 @media (max-width:640px){
   .ladder{font-size:13px}
-  .lrow{grid-template-columns:62px minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1.1fr);padding:0}
+  .lrow{grid-template-columns:66px minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1.1fr);padding:0}
   .lrow>:nth-child(5){display:none}
   .lrow .n{font-size:12px}
   .lhead{font-size:11px}
+  .lsort{gap:3px}
+  .lsort::before{display:none;border-left-width:3px;border-right-width:3px;border-top-width:4.5px}
+  .lhead [aria-sort] .lsort::before{display:block}
   .lrow .d small{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
   .lrow.is-today .d::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;transform:translateY(-1px)}
 }
@@ -296,9 +309,9 @@ details.tv th{color:var(--ink-2)}
     </div>
   </div>
   <h3 class="ladder-head">Daily purchases</h3>
-  <p class="sub">Newest first. The green line under each row is that day's spend, measured against the biggest day.</p>
+  <p class="sub">Select a column heading to sort. The green line under each row is that day's spend, measured against the biggest day.</p>
   <div class="ladder" role="table" aria-label="Daily purchases">
-    <div role="rowgroup"><div class="lrow lhead" role="row"><span role="columnheader">Day (UTC)</span><span role="columnheader">Avg price</span><span role="columnheader">XTEN bought</span><span role="columnheader">USD spent</span><span role="columnheader">Running total</span></div></div>
+    <div role="rowgroup"><div class="lrow lhead" role="row" id="ladderHead"><span role="columnheader"><button type="button" class="lsort" data-k="date" title="Sort by day">Day (UTC)</button></span><span role="columnheader"><button type="button" class="lsort" data-k="price" title="Sort by average price">Avg price</button></span><span role="columnheader"><button type="button" class="lsort" data-k="xten" title="Sort by XTEN bought">XTEN bought</button></span><span role="columnheader"><button type="button" class="lsort" data-k="usd" title="Sort by USD spent">USD spent</button></span><span role="columnheader">Running total</span></div></div>
     <div class="lbody" role="rowgroup" id="ladderBody"></div>
     <div role="rowgroup"><div class="lrow ltotal" role="row" id="ladderFoot"></div></div>
   </div>
@@ -341,7 +354,7 @@ const REF_URL  = "https://app.extended.exchange/join/HUNDERT";
 const SITE_URL = /claude|anthropic|localhost|^$/.test(location.hostname) ? "" : location.origin + location.pathname;   // added to the share text on the public site
 
 /* ---------- snapshot used until data.json loads ---------- */
-let DATA = {"asOf":1796912257,"price":0.16273,"supply":{"circulating":279500000,"max":1000000000},"budget":7500000,"staked":10000000,"burnStart":1796846188,"hardDeadline":"2027-04-30","days":[["2026-11-30",525669,73011.22],["2026-12-01",1306094,189259.96],["2026-12-02",862218,110662.88],["2026-12-03",1390662,169440.95],["2026-12-04",1103012,136430.66],["2026-12-05",376118,38127.89],["2026-12-06",361572,34899.3],["2026-12-07",2260181,254329.7],["2026-12-08",1613757,213061.05],["2026-12-09",200717,28214.11]],"fills":[[1796846188,183,26.352],[1796846302,336,48.3225],[1796846538,3455,490.9062],[1796847541,206,29.1366],[1796847762,135,19.0593],[1796848085,234,33.1865],[1796848848,98,13.818],[1796848956,246,34.6663],[1796849257,222,31.2931],[1796849343,236,33.2713],[1796849542,231,32.5687],[1796850340,1009,142.4675],[1796850523,387,54.567],[1796852426,214,30.6962],[1796852435,27,3.878],[1796853447,83,11.9396],[1796854241,899,127.9046],[1796855014,257,36.5942],[1796855352,163,23.2047],[1796856152,512,72.8781],[1796856536,47,6.6698],[1796857664,1191,168.5221],[1796857930,135,19.0944],[1796858835,566,81.0852],[1796858954,588,84.1781],[1796860020,270,38.8961],[1796860920,12,1.7293],[1796861146,15,2.153],[1796861602,75,10.7203],[1796862347,15,2.142],[1796862965,14,1.9769],[1796864387,969,136.4255],[1796864815,75,10.6099],[1796865373,14,1.9757],[1796866049,70669,10105.667],[1796866106,30753,4397.9865],[1796866210,25279,3614.897],[1796866457,129189,18603.216],[1796866773,74713,10750.6856],[1796866921,26004,3754.0136],[1796867176,38214,5550.1322],[1796867311,18451,2705.1441],[1796867670,2069,307.4327],[1796868103,953,143.3407],[1796868240,1304,196.6699],[1796868870,20,2.9986],[1796869210,99,14.7993],[1796869301,10,1.4835],[1796869364,551,83.201],[1796869538,30642,4620.8136],[1796870013,84667,12762.8516],[1796870656,19123,2925.4824],[1796870819,1497,227.7728],[1796871030,540,82.1137],[1796871129,86,13.0892],[1796871687,848,128.8295],[1796871922,12600,1888.6287],[1796872020,11728,1759.304],[1796872300,98439,14749.2333],[1796872500,24005,3600.75],[1796882947,131,20.835],[1796883137,37,5.8922],[1796883198,62,9.8499],[1796884425,61,9.7191],[1796885460,192,30.5856],[1796885565,85,13.5244],[1796885804,11,1.7502],[1796885948,194,30.8673],[1796886007,156,24.7166],[1796886411,1,0.1585],[1796886614,1,0.1588],[1796886961,85,13.5575],[1796887214,259,41.1784],[1796887502,70,11.1271],[1796888015,169,26.9113],[1796888107,90,14.3253],[1796888515,227,36.1951],[1796888570,95,15.1172],[1796889188,276,43.8342],[1796889827,62,9.9002],[1796889995,131,20.92],[1796890432,442,70.755],[1796890680,135,21.529],[1796890841,178,28.4585],[1796890945,386,61.9183],[1796891619,377,60.3088],[1796891712,187,29.9163],[1796892168,66,10.5593],[1796892372,105,16.8231],[1796892491,56,8.9914],[1796892578,42,6.7477],[1796892614,64,10.2822],[1796893037,253,40.8541],[1796893307,329,53.0653],[1796893364,185,29.8627],[1796893633,826,133.4735],[1796893692,899,145.1795],[1796893755,101,16.3105],[1796893802,43886,6698.759],[1796893869,920,138.6072],[1796893921,212,33.1462],[1796894080,6165,911.2486],[1796894118,1029,152.7242],[1796894511,9089,1341.5743],[1796894658,19200,2968.6998],[1796894887,7957,1239.5889],[1796895246,167,26.2958],[1796895578,558,87.4644],[1796895808,144,22.3042],[1796896405,21,3.268],[1796896989,455,71.5487],[1796897305,149,23.5033],[1796897807,163,25.7736],[1796898000,168,26.581],[1796898472,179,28.4735],[1796899231,143,22.9143],[1796899691,40,6.4332],[1796901708,122,19.6786],[1796901998,3530,570.045],[1796902125,1494,240.7253],[1796902211,668,108.3496],[1796902376,125,20.2725],[1796902505,169,27.3949],[1796902551,577,93.3667],[1796902635,364,58.8286],[1796902705,242,39.1881],[1796902869,566,91.3823],[1796902976,48,7.7472],[1796903186,132,21.2906],[1796903363,177,28.612],[1796903695,309,50.0462],[1796903860,74,11.9865],[1796904038,80,12.9624],[1796904189,123,19.8018],[1796904280,115,18.4977],[1796904376,23,3.6993],[1796904493,365,58.4628],[1796904570,174,27.8139],[1796904633,188,29.8788],[1796904687,188,29.8788],[1796904798,130,20.722],[1796905423,31,4.8989],[1796907034,71,11.4722],[1796907500,26,4.213],[1796907760,77,12.4986],[1796908197,76,12.3477],[1796908652,77,12.5117],[1796909125,82,13.3242],[1796909447,60,9.7494],[1796909469,15,2.4373],[1796909812,75,12.1837],[1796909850,131,21.26],[1796909959,213,34.5848],[1796910176,122,19.8091],[1796910211,122,19.8238],[1796910842,335,54.3553],[1796911042,23,3.7343],[1796911840,310,50.4432]],"priceSeries":[[1796245200,0.12853],[1796256000,0.12452],[1796266800,0.11888],[1796277600,0.1228],[1796288400,0.1226],[1796299200,0.1289],[1796310000,0.12505],[1796320800,0.12888],[1796331600,0.12936],[1796342400,0.13065],[1796353200,0.13052],[1796364000,0.12591],[1796374800,0.12503],[1796385600,0.13116],[1796396400,0.12588],[1796407200,0.12575],[1796418000,0.1159],[1796428800,0.1039],[1796439600,0.10915],[1796450400,0.10995],[1796461200,0.09606],[1796472000,0.09706],[1796482800,0.0986],[1796493600,0.09495],[1796504400,0.09608],[1796515200,0.08877],[1796526000,0.1002],[1796536800,0.09775],[1796547600,0.09633],[1796558400,0.094],[1796569200,0.0988],[1796580000,0.10215],[1796590800,0.09964],[1796601600,0.10206],[1796612400,0.1021],[1796623200,0.10254],[1796634000,0.1082],[1796644800,0.11102],[1796655600,0.11478],[1796666400,0.11261],[1796677200,0.11647],[1796688000,0.12135],[1796698800,0.1316],[1796709600,0.13271],[1796720400,0.13331],[1796731200,0.1364],[1796742000,0.13285],[1796752800,0.13217],[1796763600,0.13256],[1796774400,0.13416],[1796785200,0.13525],[1796796000,0.14196],[1796806800,0.1367],[1796817600,0.14476],[1796828400,0.15149],[1796839200,0.14107],[1796850000,0.1442],[1796860800,0.15225],[1796871600,0.1589],[1796882400,0.16093],[1796893200,0.1613],[1796904000,0.16273]],"lastFillT":1796911840,"acctXten":825072,"holderRank":4};
+let DATA = {"asOf":1796912835,"price":0.16266,"supply":{"circulating":279500000,"max":1000000000},"budget":7500000,"staked":10000000,"burnStart":1796846188,"hardDeadline":"2027-04-30","days":[["2026-11-30",525669,73011.22],["2026-12-01",1306094,189259.96],["2026-12-02",862218,110662.88],["2026-12-03",1390662,169440.95],["2026-12-04",1103012,136430.66],["2026-12-05",376118,38127.89],["2026-12-06",361572,34899.3],["2026-12-07",2260181,254329.7],["2026-12-08",1613757,213061.05],["2026-12-09",200717,28214.11]],"fills":[[1796846188,183,26.352],[1796846302,336,48.3225],[1796846538,3455,490.9062],[1796847541,206,29.1366],[1796847762,135,19.0593],[1796848085,234,33.1865],[1796848848,98,13.818],[1796848956,246,34.6663],[1796849257,222,31.2931],[1796849343,236,33.2713],[1796849542,231,32.5687],[1796850340,1009,142.4675],[1796850523,387,54.567],[1796852426,214,30.6962],[1796852435,27,3.878],[1796853447,83,11.9396],[1796854241,899,127.9046],[1796855014,257,36.5942],[1796855352,163,23.2047],[1796856152,512,72.8781],[1796856536,47,6.6698],[1796857664,1191,168.5221],[1796857930,135,19.0944],[1796858835,566,81.0852],[1796858954,588,84.1781],[1796860020,270,38.8961],[1796860920,12,1.7293],[1796861146,15,2.153],[1796861602,75,10.7203],[1796862347,15,2.142],[1796862965,14,1.9769],[1796864387,969,136.4255],[1796864815,75,10.6099],[1796865373,14,1.9757],[1796866049,70669,10105.667],[1796866106,30753,4397.9865],[1796866210,25279,3614.897],[1796866457,129189,18603.216],[1796866773,74713,10750.6856],[1796866921,26004,3754.0136],[1796867176,38214,5550.1322],[1796867311,18451,2705.1441],[1796867670,2069,307.4327],[1796868103,953,143.3407],[1796868240,1304,196.6699],[1796868870,20,2.9986],[1796869210,99,14.7993],[1796869301,10,1.4835],[1796869364,551,83.201],[1796869538,30642,4620.8136],[1796870013,84667,12762.8516],[1796870656,19123,2925.4824],[1796870819,1497,227.7728],[1796871030,540,82.1137],[1796871129,86,13.0892],[1796871687,848,128.8295],[1796871922,12600,1888.6287],[1796872020,11728,1759.304],[1796872300,98439,14749.2333],[1796872500,24005,3600.75],[1796882947,131,20.835],[1796883137,37,5.8922],[1796883198,62,9.8499],[1796884425,61,9.7191],[1796885460,192,30.5856],[1796885565,85,13.5244],[1796885804,11,1.7502],[1796885948,194,30.8673],[1796886007,156,24.7166],[1796886411,1,0.1585],[1796886614,1,0.1588],[1796886961,85,13.5575],[1796887214,259,41.1784],[1796887502,70,11.1271],[1796888015,169,26.9113],[1796888107,90,14.3253],[1796888515,227,36.1951],[1796888570,95,15.1172],[1796889188,276,43.8342],[1796889827,62,9.9002],[1796889995,131,20.92],[1796890432,442,70.755],[1796890680,135,21.529],[1796890841,178,28.4585],[1796890945,386,61.9183],[1796891619,377,60.3088],[1796891712,187,29.9163],[1796892168,66,10.5593],[1796892372,105,16.8231],[1796892491,56,8.9914],[1796892578,42,6.7477],[1796892614,64,10.2822],[1796893037,253,40.8541],[1796893307,329,53.0653],[1796893364,185,29.8627],[1796893633,826,133.4735],[1796893692,899,145.1795],[1796893755,101,16.3105],[1796893802,43886,6698.759],[1796893869,920,138.6072],[1796893921,212,33.1462],[1796894080,6165,911.2486],[1796894118,1029,152.7242],[1796894511,9089,1341.5743],[1796894658,19200,2968.6998],[1796894887,7957,1239.5889],[1796895246,167,26.2958],[1796895578,558,87.4644],[1796895808,144,22.3042],[1796896405,21,3.268],[1796896989,455,71.5487],[1796897305,149,23.5033],[1796897807,163,25.7736],[1796898000,168,26.581],[1796898472,179,28.4735],[1796899231,143,22.9143],[1796899691,40,6.4332],[1796901708,122,19.6786],[1796901998,3530,570.045],[1796902125,1494,240.7253],[1796902211,668,108.3496],[1796902376,125,20.2725],[1796902505,169,27.3949],[1796902551,577,93.3667],[1796902635,364,58.8286],[1796902705,242,39.1881],[1796902869,566,91.3823],[1796902976,48,7.7472],[1796903186,132,21.2906],[1796903363,177,28.612],[1796903695,309,50.0462],[1796903860,74,11.9865],[1796904038,80,12.9624],[1796904189,123,19.8018],[1796904280,115,18.4977],[1796904376,23,3.6993],[1796904493,365,58.4628],[1796904570,174,27.8139],[1796904633,188,29.8788],[1796904687,188,29.8788],[1796904798,130,20.722],[1796905423,31,4.8989],[1796907034,71,11.4722],[1796907500,26,4.213],[1796907760,77,12.4986],[1796908197,76,12.3477],[1796908652,77,12.5117],[1796909125,82,13.3242],[1796909447,60,9.7494],[1796909469,15,2.4373],[1796909812,75,12.1837],[1796909850,131,21.26],[1796909959,213,34.5848],[1796910176,122,19.8091],[1796910211,122,19.8238],[1796910842,335,54.3553],[1796911042,23,3.7343],[1796911840,310,50.4432],[1796912660,109,17.7398]],"priceSeries":[[1796245200,0.12853],[1796256000,0.12452],[1796266800,0.11888],[1796277600,0.1228],[1796288400,0.1226],[1796299200,0.1289],[1796310000,0.12505],[1796320800,0.12888],[1796331600,0.12936],[1796342400,0.13065],[1796353200,0.13052],[1796364000,0.12591],[1796374800,0.12503],[1796385600,0.13116],[1796396400,0.12588],[1796407200,0.12575],[1796418000,0.1159],[1796428800,0.1039],[1796439600,0.10915],[1796450400,0.10995],[1796461200,0.09606],[1796472000,0.09706],[1796482800,0.0986],[1796493600,0.09495],[1796504400,0.09608],[1796515200,0.08877],[1796526000,0.1002],[1796536800,0.09775],[1796547600,0.09633],[1796558400,0.094],[1796569200,0.0988],[1796580000,0.10215],[1796590800,0.09964],[1796601600,0.10206],[1796612400,0.1021],[1796623200,0.10254],[1796634000,0.1082],[1796644800,0.11102],[1796655600,0.11478],[1796666400,0.11261],[1796677200,0.11647],[1796688000,0.12135],[1796698800,0.1316],[1796709600,0.13271],[1796720400,0.13331],[1796731200,0.1364],[1796742000,0.13285],[1796752800,0.13217],[1796763600,0.13256],[1796774400,0.13416],[1796785200,0.13525],[1796796000,0.14196],[1796806800,0.1367],[1796817600,0.14476],[1796828400,0.15149],[1796839200,0.14107],[1796850000,0.1442],[1796860800,0.15225],[1796871600,0.1589],[1796882400,0.16093],[1796893200,0.1613],[1796904000,0.16266]],"lastFillT":1796912660,"acctXten":825181,"holderRank":4};
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -360,9 +373,20 @@ const tShort = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digi
 const iso = t => new Date(t * 1000).toISOString().slice(0, 10);
 const dayLabel = d => dShort.format(new Date(d + "T00:00:00Z"));
 const stamp = t => dShort.format(new Date(t * 1000)) + ", " + tShort.format(new Date(t * 1000)) + " UTC";
+// "now" moments (last update, last purchase) are shown in the visitor's own time zone and clock style; day buckets stay UTC
+const H12 = (() => { try { return /^h1[12]$/.test(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hourCycle || ""); } catch (e) { return false; } })();
+const tLocal = (() => { const o = { month: "short", day: "numeric", hour: H12 ? "numeric" : "2-digit", minute: "2-digit", hourCycle: H12 ? "h12" : "h23" };
+  try { return new Intl.DateTimeFormat("en-US", Object.assign({ timeZoneName: "short" }, o)); } catch (e) { return new Intl.DateTimeFormat("en-US", o); } })();
+const tBrief = (() => { const o = { hour: H12 ? "numeric" : "2-digit", minute: "2-digit", hourCycle: H12 ? "h12" : "h23" };
+  try { return new Intl.DateTimeFormat("en-US", Object.assign({ timeZoneName: "short" }, o)); } catch (e) { return new Intl.DateTimeFormat("en-US", o); } })();
+const localDay = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
+// brief: leave the date out when the moment falls on the visitor's current day
+const stampLocal = (t, brief) => { const d = new Date(t * 1000); return (brief && localDay.format(d) === localDay.format(new Date()) ? tBrief : tLocal).format(d); };
 const niceStep = raw => { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
 const GREEN = "#00bc84";
 let showAll = false;
+let sortKey = "date", sortDir = -1;   // ladder order; -1 puts the newest or the biggest first
+const SORTS = { date: r => r.date, price: r => r.usd / r.xten, xten: r => r.xten, usd: r => r.usd };
 
 /* ---------- tooltip ---------- */
 const tip = $("tip");
@@ -407,20 +431,21 @@ function model(D) {
   const daysLeft = Math.max(0, Math.ceil((end - now) / 864e5));
   const left = Math.max(0, D.budget - all.usd);
   const lastFill = (D.fills || []).reduce((a, f) => !a || f[0] > a[0] ? f : a, null);
-  M = { D, rows, all, periods, end, daysLeft, left, lastFill, avg: all.usd / all.xten, circ: D.supply.circulating, max: D.supply.max,
+  const stk = D.staking && D.staking.staked > 0 ? D.staking : null;
+  M = { D, rows, all, periods, end, daysLeft, left, lastFill, stk, avg: all.usd / all.xten, circ: D.supply.circulating, max: D.supply.max,
         price: D.price, hypX: left / D.price, series: D.priceSeries };
 }
 
 /* ---------- text ---------- */
 function renderText() {
-  const { all, avg, circ, max, price, left, end, daysLeft, hypX, D, rows, lastFill } = M;
+  const { all, avg, circ, max, price, left, end, daysLeft, hypX, D, rows, lastFill, stk } = M;
   const up = price / avg - 1, bud = "$" + (D.budget / 1e6).toLocaleString("en-US") + "M", perDay = all.usd / rows.length;
-  $("fresh").textContent = "Updated " + stamp(D.asOf);
+  markFresh();
   $("hXten").textContent = int(all.xten);
   $("hLede").textContent = "That is " + pct(all.xten / circ) + " of the circulating supply, bought on the open market for " + usd0(all.usd) + " at an average of " + px(avg) + ". XTEN trades at " + px(price) + " now.";
 
   const tape = $("tape"); tape.textContent = "";
-  for (const [k, val] of [["XTEN", px(price)], ["Market cap", cusd(price * circ)], ["FDV", cusd(price * max)], ["Circulating supply", compact(circ)], ["Buyback budget", bud], ["Spent", cusd(all.usd)], ["Left", cusd(left)]]) {
+  for (const [k, val] of [["XTEN", px(price)], ["Market cap", cusd(price * circ)], ["FDV", cusd(price * max)], stk ? ["Staked", compact(stk.staked)] : ["Circulating supply", compact(circ)], ["Buyback budget", bud], ["Spent", cusd(all.usd)], ["Left", cusd(left)]]) {
     const d = H("div"); d.appendChild(H("span", k)); d.appendChild(H("b", val)); tape.appendChild(d);
   }
 
@@ -432,9 +457,9 @@ function renderText() {
     pb.appendChild(tr);
   });
   const lb = $("lastBuy"); lb.textContent = ""; lb.hidden = !lastFill;
-  if (lastFill) { lb.appendChild(document.createTextNode("Last purchase seen on the explorer: ")); lb.appendChild(H("b", stamp(lastFill[0]))); }
+  if (lastFill) { lb.appendChild(document.createTextNode("Last purchase seen on the explorer: ")); lb.appendChild(H("b", stampLocal(lastFill[0]))); lb.title = stamp(lastFill[0]); }
 
-  $("note").textContent = "XTEN bought from " + dayLabel(iso(D.burnStart)) + " on is to be burned. Daily buys are capped at 25% of average daily volume. Extended's terms let it spend less than the budget, but it can also raise the budget, and in my opinion it will end up spending more.";
+  $("note").textContent = "XTEN bought since the burn programme began on " + dayLabel(iso(D.burnStart)) + " is to be burned. Daily buys are capped at 25% of average daily volume. Extended's terms let it spend less than the budget, but it can also raise the budget, and in my opinion it will end up spending more.";
   const specs = $("specs"); specs.textContent = "";
   const spec = (label, hint, value) => { const row = H("div"), dt = H("dt", label); if (hint) dt.appendChild(H("span", hint)); row.appendChild(dt); row.appendChild(H("dd", value)); specs.appendChild(row); };
   spec("Budget", "Extended can raise it", usd0(D.budget));
@@ -448,13 +473,12 @@ function renderText() {
   const facts = $("facts"); facts.textContent = "";
   const addFact = (...parts) => { const li = H("li"); parts.forEach((p, i) => li.appendChild(i % 2 ? H("b", p) : document.createTextNode(p))); facts.appendChild(li); };
   const worth = all.xten * price, pnl = worth - all.usd;
-  if (D.holderRank === 1) addFact("The buyback is the ", "largest holder of XTEN on the Extended exchange", ". Its tokens are worth ", cusd(worth), " at today's price.");
-  else if (D.holderRank) addFact("The buyback would rank ", "#" + D.holderRank, " among XTEN holders on the Extended exchange, with tokens worth ", cusd(worth), ".");
-  addFact("The average cost of the buyback is ", px(avg), ". At today's price the bought tokens are ", (pnl >= 0 ? "up " : "down ") + cusd(Math.abs(pnl)), ".");
+  if (stk) addFact("", compact(stk.staked) + " XTEN is staked", ", ", pct(stk.staked / circ, 1), " of the circulating supply." + (stk.queued >= 1000 ? " Another " + compact(stk.queued) + " XTEN is waiting in the seven-day unstaking queue." : ""));
+  addFact("The bought tokens are worth ", cusd(worth), " at today's price. They cost ", px(avg), " on average, so they are ", (pnl >= 0 ? "up " : "down ") + cusd(Math.abs(pnl)), ".");
   addFact("At the average pace so far, ", cusd(perDay) + " a day", ", the remaining budget would last about ", Math.round(left / perDay) + " days", ".");
   addFact("At today's price the unspent budget would buy about ", compact(hypX) + " XTEN", ", another ", pct(hypX / circ, 1), " of the circulating supply.");
-  const burn = rows.filter(r => r.date >= iso(D.burnStart)).reduce((a, r) => a + r.xten, 0);
-  if (burn > 0) addFact("Everything bought since ", dayLabel(iso(D.burnStart)), " is to be burned. That is ", int(burn) + " XTEN", " so far.");
+  const burn = all.xten - (D.staked || 0);   // everything beyond the first programme's total
+  if (D.staked && burn > 0) addFact("", int(burn) + " XTEN", " has been bought under the burn programme that began on " + dayLabel(iso(D.burnStart)) + ". All of it is to be burned.");
   const peak = rows.reduce((a, r) => r.usd > a.usd ? r : a, rows[0]);
   addFact("The biggest buying day so far was ", dayLabel(peak.date), ": ", int(peak.xten) + " XTEN", " for " + usd0(peak.usd) + ".");
   addFact("So far ", pct(all.usd / D.budget, 1), " of the budget bought ", pct(all.xten / circ), " of the circulating supply.");
@@ -474,6 +498,14 @@ function renderText() {
   $("shareText").value = text;
   document.querySelectorAll(".share-x").forEach(a => a.href = "https://x.com/intent/post?text=" + encodeURIComponent(text));
   document.querySelectorAll("[data-ref]").forEach(a => a.href = REF_URL);
+}
+
+/* ---------- freshness ---------- */
+function markFresh() {
+  const el = $("fresh"), box = el.parentNode, stale = Date.now() / 1000 - DATA.asOf > 45 * 60;
+  el.textContent = (stale ? "Last update " : "Updated ") + stampLocal(DATA.asOf, true);
+  box.classList.toggle("stale", stale);
+  box.title = stamp(DATA.asOf) + (stale ? ". No newer data has arrived since then." : "");
 }
 
 /* ---------- rings ---------- */
@@ -595,7 +627,9 @@ function drawPrice() {
 /* ---------- ladder of buying days ---------- */
 function renderLadder() {
   const body = $("ladderBody"), foot = $("ladderFoot"), btn = $("moreBtn"); body.textContent = ""; foot.textContent = "";
-  const LIMIT = 14, desc = M.rows.slice().reverse(), maxU = Math.max(1, ...desc.map(r => r.usd)), today = iso(M.D.asOf);
+  const LIMIT = 14, val = SORTS[sortKey], maxU = Math.max(1, ...M.rows.map(r => r.usd)), today = iso(M.D.asOf);
+  const desc = M.rows.slice().sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || (a.date < b.date ? 1 : -1); });
+  document.querySelectorAll("#ladderHead .lsort").forEach(b => { const h = b.parentNode; if (b.dataset.k === sortKey) h.setAttribute("aria-sort", sortDir < 0 ? "descending" : "ascending"); else h.removeAttribute("aria-sort"); });
   const cell = (text, cls, role) => { const s = H("span", text, cls); s.setAttribute("role", role || "cell"); return s; };
   desc.forEach((r, i) => {
     const row = H("div", null, r.date === today ? "lrow is-today" : "lrow"); row.setAttribute("role", "row"); if (i >= LIMIT && !showAll) row.hidden = true;
@@ -606,12 +640,20 @@ function renderLadder() {
   });
   foot.appendChild(cell("Total", "d", "rowheader")); foot.appendChild(cell(px(M.avg), "n p")); foot.appendChild(cell(int(M.all.xten), "n")); foot.appendChild(cell(usd0(M.all.usd), "n")); foot.appendChild(cell("", "n"));
   btn.hidden = desc.length <= LIMIT;
-  btn.textContent = showAll ? "Show the last " + LIMIT + " days" : "Show all " + desc.length + " days";
+  btn.textContent = showAll ? "Show fewer days" : "Show all " + desc.length + " days";
 }
 $("moreBtn").addEventListener("click", () => { showAll = !showAll; renderLadder(); });
+$("ladderHead").addEventListener("click", ev => {
+  const b = ev.target.closest(".lsort"); if (!b) return;
+  if (b.dataset.k === sortKey) sortDir = -sortDir; else { sortKey = b.dataset.k; sortDir = -1; }
+  renderLadder();
+});
 
 /* ---------- boot ---------- */
-function renderAll() { closeTip(); model(DATA); renderText(); renderRings(); drawSpend(); drawPrice(); renderLadder(); }
+function renderAll() {
+  closeTip(); model(DATA);
+  for (const part of [renderText, renderRings, drawSpend, drawPrice, renderLadder]) { try { part(); } catch (e) { console.error(e); } }   // one broken part must not take the rest down
+}
 renderAll();
 let raf = 0;
 new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { drawSpend(); drawPrice(); }); }).observe($("charts"));
@@ -622,9 +664,15 @@ $("copyBtn").addEventListener("click", async () => {
   setTimeout(() => b.textContent = "Copy summary", 1800);
 });
 async function refresh() {
-  try { const r = await fetch(DATA_URL, { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); if (j && j.days && j.asOf >= DATA.asOf) { DATA = j; renderAll(); } } catch (e) {}
+  try {
+    const r = await fetch(DATA_URL, { cache: "no-store" }); if (!r.ok) return;
+    const j = await r.json();
+    const usable = j && Array.isArray(j.days) && j.days.length && j.price > 0 && j.supply && j.supply.circulating > 0 && j.budget > 0 && Array.isArray(j.priceSeries) && j.priceSeries.length > 1 && j.asOf >= DATA.asOf;
+    if (usable) { DATA = j; renderAll(); }
+  } catch (e) {}
 }
 if (DATA_URL) { refresh(); setInterval(refresh, 120000); }
+setInterval(markFresh, 60000);
 </script>
 </body>
 </html>

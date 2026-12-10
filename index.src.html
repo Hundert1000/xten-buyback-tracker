@@ -79,6 +79,7 @@ a{color:var(--accent)}
 .by a:hover{color:var(--ink)}
 .fresh{grid-area:fresh;justify-self:end;display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);white-space:nowrap}
 .fresh i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(0,188,132,.18);flex:none}
+.fresh.stale i{background:#d9a441;box-shadow:0 0 0 3px rgba(217,164,65,.2)}
 .top .btn{grid-area:btn;justify-self:end}
 .strip{border-bottom:1px solid var(--line)}
 .tape{display:flex;gap:36px;overflow-x:auto;white-space:nowrap;padding:11px 44px 11px 0;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
@@ -264,6 +265,15 @@ details.tv th{color:var(--ink-2)}
 .lrow .d{font-weight:500}
 .lrow .d small{font-weight:400;font-size:12px;color:var(--ink-2);margin-left:8px}
 .lhead{min-height:34px;border-top:0;font-size:12px;color:var(--ink-2)}
+.lsort{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:8px 0;border-radius:4px}
+.lsort::before{content:"";flex:none;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:5px solid currentColor;opacity:0}
+.lhead>:first-child .lsort{flex-direction:row-reverse}
+.lhead [aria-sort] .lsort{color:var(--ink)}
+.lhead [aria-sort] .lsort::before{opacity:1}
+.lhead [aria-sort="ascending"] .lsort::before{transform:rotate(180deg)}
+.lsort:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (hover:hover){.lsort:hover{color:var(--ink)}}
+@media (pointer:coarse){.lsort{padding:12px 0}}
 .ltotal{border-top:1px solid var(--rim);font-weight:500}
 .lbody .lrow:hover{background:rgba(255,255,255,.03)}
 .more{margin-top:16px}
@@ -271,10 +281,13 @@ details.tv th{color:var(--ink-2)}
 /* phones: four columns, a fixed first one so the day never runs into the price */
 @media (max-width:640px){
   .ladder{font-size:13px}
-  .lrow{grid-template-columns:62px minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1.1fr);padding:0}
+  .lrow{grid-template-columns:66px minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1.1fr);padding:0}
   .lrow>:nth-child(5){display:none}
   .lrow .n{font-size:12px}
   .lhead{font-size:11px}
+  .lsort{gap:3px}
+  .lsort::before{display:none;border-left-width:3px;border-right-width:3px;border-top-width:4.5px}
+  .lhead [aria-sort] .lsort::before{display:block}
   .lrow .d small{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
   .lrow.is-today .d::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;transform:translateY(-1px)}
 }
@@ -296,9 +309,9 @@ details.tv th{color:var(--ink-2)}
     </div>
   </div>
   <h3 class="ladder-head">Daily purchases</h3>
-  <p class="sub">Newest first. The green line under each row is that day's spend, measured against the biggest day.</p>
+  <p class="sub">Select a column heading to sort. The green line under each row is that day's spend, measured against the biggest day.</p>
   <div class="ladder" role="table" aria-label="Daily purchases">
-    <div role="rowgroup"><div class="lrow lhead" role="row"><span role="columnheader">Day (UTC)</span><span role="columnheader">Avg price</span><span role="columnheader">XTEN bought</span><span role="columnheader">USD spent</span><span role="columnheader">Running total</span></div></div>
+    <div role="rowgroup"><div class="lrow lhead" role="row" id="ladderHead"><span role="columnheader"><button type="button" class="lsort" data-k="date" title="Sort by day">Day (UTC)</button></span><span role="columnheader"><button type="button" class="lsort" data-k="price" title="Sort by average price">Avg price</button></span><span role="columnheader"><button type="button" class="lsort" data-k="xten" title="Sort by XTEN bought">XTEN bought</button></span><span role="columnheader"><button type="button" class="lsort" data-k="usd" title="Sort by USD spent">USD spent</button></span><span role="columnheader">Running total</span></div></div>
     <div class="lbody" role="rowgroup" id="ladderBody"></div>
     <div role="rowgroup"><div class="lrow ltotal" role="row" id="ladderFoot"></div></div>
   </div>
@@ -360,9 +373,20 @@ const tShort = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digi
 const iso = t => new Date(t * 1000).toISOString().slice(0, 10);
 const dayLabel = d => dShort.format(new Date(d + "T00:00:00Z"));
 const stamp = t => dShort.format(new Date(t * 1000)) + ", " + tShort.format(new Date(t * 1000)) + " UTC";
+// "now" moments (last update, last purchase) are shown in the visitor's own time zone and clock style; day buckets stay UTC
+const H12 = (() => { try { return /^h1[12]$/.test(new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hourCycle || ""); } catch (e) { return false; } })();
+const tLocal = (() => { const o = { month: "short", day: "numeric", hour: H12 ? "numeric" : "2-digit", minute: "2-digit", hourCycle: H12 ? "h12" : "h23" };
+  try { return new Intl.DateTimeFormat("en-US", Object.assign({ timeZoneName: "short" }, o)); } catch (e) { return new Intl.DateTimeFormat("en-US", o); } })();
+const tBrief = (() => { const o = { hour: H12 ? "numeric" : "2-digit", minute: "2-digit", hourCycle: H12 ? "h12" : "h23" };
+  try { return new Intl.DateTimeFormat("en-US", Object.assign({ timeZoneName: "short" }, o)); } catch (e) { return new Intl.DateTimeFormat("en-US", o); } })();
+const localDay = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
+// brief: leave the date out when the moment falls on the visitor's current day
+const stampLocal = (t, brief) => { const d = new Date(t * 1000); return (brief && localDay.format(d) === localDay.format(new Date()) ? tBrief : tLocal).format(d); };
 const niceStep = raw => { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
 const GREEN = "#00bc84";
 let showAll = false;
+let sortKey = "date", sortDir = -1;   // ladder order; -1 puts the newest or the biggest first
+const SORTS = { date: r => r.date, price: r => r.usd / r.xten, xten: r => r.xten, usd: r => r.usd };
 
 /* ---------- tooltip ---------- */
 const tip = $("tip");
@@ -407,20 +431,21 @@ function model(D) {
   const daysLeft = Math.max(0, Math.ceil((end - now) / 864e5));
   const left = Math.max(0, D.budget - all.usd);
   const lastFill = (D.fills || []).reduce((a, f) => !a || f[0] > a[0] ? f : a, null);
-  M = { D, rows, all, periods, end, daysLeft, left, lastFill, avg: all.usd / all.xten, circ: D.supply.circulating, max: D.supply.max,
+  const stk = D.staking && D.staking.staked > 0 ? D.staking : null;
+  M = { D, rows, all, periods, end, daysLeft, left, lastFill, stk, avg: all.usd / all.xten, circ: D.supply.circulating, max: D.supply.max,
         price: D.price, hypX: left / D.price, series: D.priceSeries };
 }
 
 /* ---------- text ---------- */
 function renderText() {
-  const { all, avg, circ, max, price, left, end, daysLeft, hypX, D, rows, lastFill } = M;
+  const { all, avg, circ, max, price, left, end, daysLeft, hypX, D, rows, lastFill, stk } = M;
   const up = price / avg - 1, bud = "$" + (D.budget / 1e6).toLocaleString("en-US") + "M", perDay = all.usd / rows.length;
-  $("fresh").textContent = "Updated " + stamp(D.asOf);
+  markFresh();
   $("hXten").textContent = int(all.xten);
   $("hLede").textContent = "That is " + pct(all.xten / circ) + " of the circulating supply, bought on the open market for " + usd0(all.usd) + " at an average of " + px(avg) + ". XTEN trades at " + px(price) + " now.";
 
   const tape = $("tape"); tape.textContent = "";
-  for (const [k, val] of [["XTEN", px(price)], ["Market cap", cusd(price * circ)], ["FDV", cusd(price * max)], ["Circulating supply", compact(circ)], ["Buyback budget", bud], ["Spent", cusd(all.usd)], ["Left", cusd(left)]]) {
+  for (const [k, val] of [["XTEN", px(price)], ["Market cap", cusd(price * circ)], ["FDV", cusd(price * max)], stk ? ["Staked", compact(stk.staked)] : ["Circulating supply", compact(circ)], ["Buyback budget", bud], ["Spent", cusd(all.usd)], ["Left", cusd(left)]]) {
     const d = H("div"); d.appendChild(H("span", k)); d.appendChild(H("b", val)); tape.appendChild(d);
   }
 
@@ -432,9 +457,9 @@ function renderText() {
     pb.appendChild(tr);
   });
   const lb = $("lastBuy"); lb.textContent = ""; lb.hidden = !lastFill;
-  if (lastFill) { lb.appendChild(document.createTextNode("Last purchase seen on the explorer: ")); lb.appendChild(H("b", stamp(lastFill[0]))); }
+  if (lastFill) { lb.appendChild(document.createTextNode("Last purchase seen on the explorer: ")); lb.appendChild(H("b", stampLocal(lastFill[0]))); lb.title = stamp(lastFill[0]); }
 
-  $("note").textContent = "XTEN bought from " + dayLabel(iso(D.burnStart)) + " on is to be burned. Daily buys are capped at 25% of average daily volume. Extended's terms let it spend less than the budget, but it can also raise the budget, and in my opinion it will end up spending more.";
+  $("note").textContent = "XTEN bought since the burn programme began on " + dayLabel(iso(D.burnStart)) + " is to be burned. Daily buys are capped at 25% of average daily volume. Extended's terms let it spend less than the budget, but it can also raise the budget, and in my opinion it will end up spending more.";
   const specs = $("specs"); specs.textContent = "";
   const spec = (label, hint, value) => { const row = H("div"), dt = H("dt", label); if (hint) dt.appendChild(H("span", hint)); row.appendChild(dt); row.appendChild(H("dd", value)); specs.appendChild(row); };
   spec("Budget", "Extended can raise it", usd0(D.budget));
@@ -448,13 +473,12 @@ function renderText() {
   const facts = $("facts"); facts.textContent = "";
   const addFact = (...parts) => { const li = H("li"); parts.forEach((p, i) => li.appendChild(i % 2 ? H("b", p) : document.createTextNode(p))); facts.appendChild(li); };
   const worth = all.xten * price, pnl = worth - all.usd;
-  if (D.holderRank === 1) addFact("The buyback is the ", "largest holder of XTEN on the Extended exchange", ". Its tokens are worth ", cusd(worth), " at today's price.");
-  else if (D.holderRank) addFact("The buyback would rank ", "#" + D.holderRank, " among XTEN holders on the Extended exchange, with tokens worth ", cusd(worth), ".");
-  addFact("The average cost of the buyback is ", px(avg), ". At today's price the bought tokens are ", (pnl >= 0 ? "up " : "down ") + cusd(Math.abs(pnl)), ".");
+  if (stk) addFact("", compact(stk.staked) + " XTEN is staked", ", ", pct(stk.staked / circ, 1), " of the circulating supply." + (stk.queued >= 1000 ? " Another " + compact(stk.queued) + " XTEN is waiting in the seven-day unstaking queue." : ""));
+  addFact("The bought tokens are worth ", cusd(worth), " at today's price. They cost ", px(avg), " on average, so they are ", (pnl >= 0 ? "up " : "down ") + cusd(Math.abs(pnl)), ".");
   addFact("At the average pace so far, ", cusd(perDay) + " a day", ", the remaining budget would last about ", Math.round(left / perDay) + " days", ".");
   addFact("At today's price the unspent budget would buy about ", compact(hypX) + " XTEN", ", another ", pct(hypX / circ, 1), " of the circulating supply.");
-  const burn = rows.filter(r => r.date >= iso(D.burnStart)).reduce((a, r) => a + r.xten, 0);
-  if (burn > 0) addFact("Everything bought since ", dayLabel(iso(D.burnStart)), " is to be burned. That is ", int(burn) + " XTEN", " so far.");
+  const burn = all.xten - (D.staked || 0);   // everything beyond the first programme's total
+  if (D.staked && burn > 0) addFact("", int(burn) + " XTEN", " has been bought under the burn programme that began on " + dayLabel(iso(D.burnStart)) + ". All of it is to be burned.");
   const peak = rows.reduce((a, r) => r.usd > a.usd ? r : a, rows[0]);
   addFact("The biggest buying day so far was ", dayLabel(peak.date), ": ", int(peak.xten) + " XTEN", " for " + usd0(peak.usd) + ".");
   addFact("So far ", pct(all.usd / D.budget, 1), " of the budget bought ", pct(all.xten / circ), " of the circulating supply.");
@@ -474,6 +498,14 @@ function renderText() {
   $("shareText").value = text;
   document.querySelectorAll(".share-x").forEach(a => a.href = "https://x.com/intent/post?text=" + encodeURIComponent(text));
   document.querySelectorAll("[data-ref]").forEach(a => a.href = REF_URL);
+}
+
+/* ---------- freshness ---------- */
+function markFresh() {
+  const el = $("fresh"), box = el.parentNode, stale = Date.now() / 1000 - DATA.asOf > 45 * 60;
+  el.textContent = (stale ? "Last update " : "Updated ") + stampLocal(DATA.asOf, true);
+  box.classList.toggle("stale", stale);
+  box.title = stamp(DATA.asOf) + (stale ? ". No newer data has arrived since then." : "");
 }
 
 /* ---------- rings ---------- */
@@ -595,7 +627,9 @@ function drawPrice() {
 /* ---------- ladder of buying days ---------- */
 function renderLadder() {
   const body = $("ladderBody"), foot = $("ladderFoot"), btn = $("moreBtn"); body.textContent = ""; foot.textContent = "";
-  const LIMIT = 14, desc = M.rows.slice().reverse(), maxU = Math.max(1, ...desc.map(r => r.usd)), today = iso(M.D.asOf);
+  const LIMIT = 14, val = SORTS[sortKey], maxU = Math.max(1, ...M.rows.map(r => r.usd)), today = iso(M.D.asOf);
+  const desc = M.rows.slice().sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || (a.date < b.date ? 1 : -1); });
+  document.querySelectorAll("#ladderHead .lsort").forEach(b => { const h = b.parentNode; if (b.dataset.k === sortKey) h.setAttribute("aria-sort", sortDir < 0 ? "descending" : "ascending"); else h.removeAttribute("aria-sort"); });
   const cell = (text, cls, role) => { const s = H("span", text, cls); s.setAttribute("role", role || "cell"); return s; };
   desc.forEach((r, i) => {
     const row = H("div", null, r.date === today ? "lrow is-today" : "lrow"); row.setAttribute("role", "row"); if (i >= LIMIT && !showAll) row.hidden = true;
@@ -606,12 +640,20 @@ function renderLadder() {
   });
   foot.appendChild(cell("Total", "d", "rowheader")); foot.appendChild(cell(px(M.avg), "n p")); foot.appendChild(cell(int(M.all.xten), "n")); foot.appendChild(cell(usd0(M.all.usd), "n")); foot.appendChild(cell("", "n"));
   btn.hidden = desc.length <= LIMIT;
-  btn.textContent = showAll ? "Show the last " + LIMIT + " days" : "Show all " + desc.length + " days";
+  btn.textContent = showAll ? "Show fewer days" : "Show all " + desc.length + " days";
 }
 $("moreBtn").addEventListener("click", () => { showAll = !showAll; renderLadder(); });
+$("ladderHead").addEventListener("click", ev => {
+  const b = ev.target.closest(".lsort"); if (!b) return;
+  if (b.dataset.k === sortKey) sortDir = -sortDir; else { sortKey = b.dataset.k; sortDir = -1; }
+  renderLadder();
+});
 
 /* ---------- boot ---------- */
-function renderAll() { closeTip(); model(DATA); renderText(); renderRings(); drawSpend(); drawPrice(); renderLadder(); }
+function renderAll() {
+  closeTip(); model(DATA);
+  for (const part of [renderText, renderRings, drawSpend, drawPrice, renderLadder]) { try { part(); } catch (e) { console.error(e); } }   // one broken part must not take the rest down
+}
 renderAll();
 let raf = 0;
 new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { drawSpend(); drawPrice(); }); }).observe($("charts"));
@@ -622,9 +664,15 @@ $("copyBtn").addEventListener("click", async () => {
   setTimeout(() => b.textContent = "Copy summary", 1800);
 });
 async function refresh() {
-  try { const r = await fetch(DATA_URL, { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); if (j && j.days && j.asOf >= DATA.asOf) { DATA = j; renderAll(); } } catch (e) {}
+  try {
+    const r = await fetch(DATA_URL, { cache: "no-store" }); if (!r.ok) return;
+    const j = await r.json();
+    const usable = j && Array.isArray(j.days) && j.days.length && j.price > 0 && j.supply && j.supply.circulating > 0 && j.budget > 0 && Array.isArray(j.priceSeries) && j.priceSeries.length > 1 && j.asOf >= DATA.asOf;
+    if (usable) { DATA = j; renderAll(); }
+  } catch (e) {}
 }
 if (DATA_URL) { refresh(); setInterval(refresh, 120000); }
+setInterval(markFresh, 60000);
 </script>
 </body>
 </html>
