@@ -1,5 +1,7 @@
 name: Update data
 
+# GitHub's scheduler has not been starting this workflow, so one run keeps
+# refreshing for about five hours and then starts the next run itself.
 on:
   schedule:
     - cron: "7-59/10 * * * *"
@@ -7,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: update-data
@@ -15,19 +18,31 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Fetch buyback data
-        run: node scripts/update.mjs
-      - name: Commit if changed
+      - name: Refresh every 10 minutes
         run: |
-          if ! git diff --quiet -- data.json; then
-            git config user.name "data-bot"
-            git config user.email "data-bot@users.noreply.github.com"
-            git add data.json
-            git commit -m "Update data"
-            git push
-          fi
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          for i in $(seq 1 30); do
+            git pull -q --rebase origin main || true
+            if node scripts/update.mjs; then
+              if ! git diff --quiet -- data.json; then
+                git add data.json
+                git commit -q -m "Update data"
+                git push -q || { git pull -q --rebase origin main && git push -q; } || true
+              fi
+            else
+              git checkout -q -- data.json || true
+            fi
+            if [ "$i" -lt 30 ]; then sleep 600; fi
+          done
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main
