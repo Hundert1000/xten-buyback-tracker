@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
 <title>XTEN Buyback Tracker</title>
 <meta name="description" content="How much XTEN Extended has bought back, day by day: dollars spent, average price, share of circulating supply and how much of the budget is left. A community tracker, not affiliated with Extended.">
 <meta name="claude:search" content="Community tracker of Extended's XTEN token buyback. It shows how much XTEN was bought today, yesterday, in the last seven days and in total, the dollars spent, the average price, the share of circulating supply and how much of the buyback budget is left. A dark page with a headline sentence, two progress rings over a green glow, a budget list, a daily bar chart, a price chart, an order-book style ladder of daily purchases and a list of facts. Also called a buyback dashboard or burn tracker.">
@@ -26,7 +27,10 @@
    Layout: a centred headline sentence, then one framed panel over the glow. That panel is the only box on the page.
            Everything below is left aligned and unboxed: hairlines, a budget list, two charts, and a ladder of buying
            days drawn like the bid side of an order book.
-   Motion: the rings fill once on load. Nothing else moves by itself. */
+   Motion: the rings fill once on load. Nothing else moves by itself.
+   Sizes:  phones get their own shapes instead of squeezed desktop ones. The period table becomes a list, the ladder
+           drops to four columns, the header loses its button (the same button sits just below in the headline block).
+           Tablets keep two-up lists and put the rings beside their legend. */
 :root{--page:#080808;--panel:#0b0b0b;--ink:#e8e8e8;--ink-soft:rgba(255,255,255,.66);--ink-2:rgba(255,255,255,.5);--line:rgba(255,255,255,.08);--rim:rgba(255,255,255,.14);--accent:#00bc84;--mono:"Geist Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -40,10 +44,13 @@ h3{font-size:17px;font-weight:500;line-height:1.3;letter-spacing:-.015em}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 18px;border-radius:6px;border:0;font:500 14px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.08);color:var(--ink);transition:background .15s}
-.btn:hover{background:rgba(255,255,255,.14)}
+.btn:active{background:rgba(255,255,255,.18)}
 .btn-primary{background:var(--accent);color:#080808}
-.btn-primary:hover{background:#19d79d}
+.btn-primary:active{background:#00a876}
 .btn-small{min-height:34px;padding:7px 14px;font-size:13px}
+@media (hover:hover){.btn:hover{background:rgba(255,255,255,.14)}.btn-primary:hover{background:#19d79d}}
+@media (pointer:coarse){.btn{min-height:44px}.btn-small{min-height:40px}}
+@media (max-width:379px){.wrap{padding:0 20px}}
 .sec{margin-top:clamp(64px,8vw,100px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -61,23 +68,38 @@ a{color:var(--accent)}
 
 <style>
 .top{border-bottom:1px solid var(--line);background:rgba(8,8,8,.84)}
-.top-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-top:13px;padding-bottom:13px}
-.brand{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-right:auto;min-width:0}
-.brand img{display:block;height:20px;width:auto}
-.brand .rule{width:1px;height:18px;background:var(--rim)}
-.brand b{font-size:16px;font-weight:500;letter-spacing:-.015em}
-.by{font-size:13px;color:var(--ink-2)}
+.top-in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand btn" "by fresh";align-items:center;gap:8px 20px;padding-top:13px;padding-bottom:13px}
+.brand{grid-area:brand;display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{display:block;height:20px;width:auto;flex:none}
+.brand .rule{width:1px;height:18px;background:var(--rim);flex:none}
+.brand b{font-size:16px;font-weight:500;letter-spacing:-.015em;white-space:nowrap}
+.meta{display:contents}
+.by{grid-area:by;font-size:13px;color:var(--ink-2);text-wrap:balance}
 .by a{color:var(--ink-soft);text-decoration:none}
 .by a:hover{color:var(--ink)}
-.fresh{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
-.fresh i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(0,188,132,.18)}
+.fresh{grid-area:fresh;justify-self:end;display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.fresh i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(0,188,132,.18);flex:none}
+.top .btn{grid-area:btn;justify-self:end}
 .strip{border-bottom:1px solid var(--line)}
-.tape{display:flex;gap:36px;overflow-x:auto;white-space:nowrap;padding-top:11px;padding-bottom:11px;scrollbar-width:none}
+.tape{display:flex;gap:36px;overflow-x:auto;white-space:nowrap;padding:11px 44px 11px 0;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
 .tape::-webkit-scrollbar{display:none}
 .tape div{display:flex;align-items:baseline;gap:8px}
 .tape span{font-size:12px;color:var(--ink-2)}
 .tape b{font:400 13px/1.4 var(--mono);color:var(--ink)}
-@media (min-width:900px){.top{position:sticky;top:0;z-index:10;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+@media (min-width:1140px){
+  .top{position:sticky;top:0;z-index:10;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .top-in{display:flex;gap:20px}
+  .by{margin-right:auto}
+}
+@media (max-width:639px){
+  .top-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "meta";gap:7px;padding-top:14px;padding-bottom:12px}
+  .meta{display:block;grid-area:meta;font-size:13px;line-height:1.55;color:var(--ink-2)}
+  .by{text-wrap:wrap}
+  .by::after{content:"";display:inline-block;width:10px}
+  .fresh{vertical-align:baseline}
+  .top .btn{display:none}
+}
+@media (max-width:359px){.brand{gap:10px}.brand img{height:17px}.brand b{font-size:15px}}
 </style>
 <header class="top">
   <div class="wrap top-in">
@@ -85,17 +107,16 @@ a{color:var(--accent)}
       <img id="logo" src="logo.png" width="218" height="43" alt="Extended" hidden onload="this.hidden=false;this.nextElementSibling.hidden=false" onerror="this.nextElementSibling.remove();this.remove()">
       <span class="rule" hidden></span>
       <b>XTEN Buyback Tracker</b>
-      <span class="by">Community tracker by <a href="https://x.com/Hundert1000" target="_blank" rel="noopener">@Hundert1000</a> and <a href="https://x.com/Degenyaps" target="_blank" rel="noopener">@Degenyaps</a></span>
     </div>
-    <span class="fresh"><i></i><span id="fresh"></span></span>
+    <p class="meta"><span class="by">Community tracker by <a href="https://x.com/Hundert1000" target="_blank" rel="noopener">@Hundert1000</a> and <a href="https://x.com/Degenyaps" target="_blank" rel="noopener">@Degenyaps</a></span> <span class="fresh"><i></i><span id="fresh"></span></span></p>
     <a class="btn btn-primary btn-small" data-ref target="_blank" rel="noopener sponsored">Trade XTEN</a>
   </div>
 </header>
 <div class="strip"><div class="wrap"><div class="tape" id="tape" tabindex="0" aria-label="Market summary"></div></div></div>
 
 <style>
-.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(56px,8.5vw,104px)}
-.headline{font-size:clamp(38px,7.3vw,88px);font-weight:500;line-height:1.03;letter-spacing:-.04em;font-variant-numeric:proportional-nums;text-wrap:balance}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(40px,8.5vw,104px)}
+.headline{font-size:clamp(46px,7.3vw,88px);font-weight:500;line-height:1.03;letter-spacing:-.04em;font-variant-numeric:proportional-nums;text-wrap:balance}
 .headline span{display:block}
 .lede{font-size:17px;line-height:1.55;color:var(--ink-soft);max-width:57ch;margin-top:26px;text-wrap:pretty}
 .hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
@@ -112,21 +133,55 @@ a{color:var(--accent)}
 .periods td{font-family:var(--mono);font-size:13px}
 .periods .live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;transform:translateY(-2px)}
 .lastbuy{font-size:13px;color:var(--ink-2);padding-top:16px;border-top:1px solid var(--line)}
-.lastbuy b{color:var(--ink);font-weight:500}
+.lastbuy b{color:var(--ink);font-weight:500;white-space:nowrap}
 .rings{display:flex;flex-direction:column;align-items:center;gap:22px}
-.ring-box{position:relative;width:min(290px,74vw)}
+.ring-box{position:relative;flex:none;width:min(290px,100%);container-type:inline-size}
 .ring-box svg{display:block;overflow:visible}
 .ring-box circle.arc{transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
 .ring-box circle.glow{filter:drop-shadow(0 0 9px rgba(0,188,132,.7))}
 .ring-box .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
-.ring-box .mid b{font-size:42px;font-weight:500;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:proportional-nums}
-.ring-box .mid span{font-size:12px;color:var(--ink-2);max-width:120px;line-height:1.35}
+.ring-box .mid b{font-size:42px;font-size:clamp(24px,14.5cqw,42px);font-weight:500;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:proportional-nums}
+.ring-box .mid span{font-size:12px;font-size:clamp(11px,4.2cqw,12px);color:var(--ink-2);max-width:120px;max-width:max(76px,42cqw);line-height:1.35}
 .ring-legend{list-style:none;margin:0;padding:0;display:grid;gap:9px;width:100%;max-width:340px;font-size:13px;color:var(--ink-soft)}
 .ring-legend li{display:flex;align-items:center;gap:9px}
 .ring-legend b{margin-left:auto;padding-left:12px;color:var(--ink);font:400 13px/1.4 var(--mono);white-space:nowrap}
 .swatch{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
-@media (max-width:980px){.frame{grid-template-columns:1fr;padding:24px 18px}}
-@media (max-width:520px){.utc{display:none}.stage{padding-top:70px}.periods{font-size:13px}.periods td{font-size:11.5px}.periods th,.periods td{padding-left:8px}.periods thead th{font-size:11px}}
+/* tablets: the table runs full width, the rings sit beside their legend */
+@media (max-width:980px){
+  .frame{grid-template-columns:minmax(0,1fr);gap:26px;padding:28px}
+  .rings{flex-direction:row;justify-content:center;gap:clamp(24px,5vw,52px)}
+  .ring-box{width:clamp(170px,30vw,240px)}
+  .ring-legend{flex:1 1 0;min-width:0;max-width:none}
+}
+@media (max-width:639px){
+  .headline{font-size:clamp(30px,10.6vw,60px)}
+  .lede{font-size:16px;margin-top:20px}
+  .hero-cta{margin-top:24px}
+}
+/* phones: each period is a two-line list row, not a four-column table */
+@media (max-width:560px){
+  .stage{padding-top:70px}
+  .frame{padding:20px 18px 24px;gap:22px}
+  .rings{flex-direction:column;gap:20px}
+  .ring-box{width:min(280px,86%)}
+  .ring-legend{flex:none;max-width:340px}
+  .periods,.periods tbody{display:block}
+  .periods thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .periods tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"name xten xten" "name usd avg";align-items:baseline;gap:3px 6px;padding:13px 0;border-top:1px solid var(--line)}
+  .periods tbody tr:first-child{border-top:0;padding-top:2px}
+  .periods tbody th,.periods tbody td{padding:0;border:0}
+  .periods tbody th{grid-area:name;align-self:center;text-align:left;font-size:15px}
+  .periods td:nth-child(2){grid-area:xten;font-size:14px}
+  .periods td:nth-child(2)::after{content:" XTEN"}
+  .periods td:nth-child(3){grid-area:usd}
+  .periods td:nth-child(4){grid-area:avg}
+  .periods td:nth-child(4)::before{content:"at "}
+  .periods td:nth-child(3),.periods td:nth-child(4){font-size:12px;color:var(--ink-2)}
+  .periods tr.none td:nth-child(4){display:none}
+  .periods tr.none td:nth-child(3){grid-column:2/-1}
+  .utc{display:none}
+}
+@media (max-width:339px){.hero-cta{flex-direction:column;align-self:stretch}}
 </style>
 <section class="hero wrap">
   <h1 class="headline"><span>Extended has bought back</span><span><span id="hXten" style="display:inline"></span> XTEN</span></h1>
@@ -139,9 +194,9 @@ a{color:var(--accent)}
 <div class="wrap stage">
   <section class="frame" aria-label="Buyback by period">
     <div>
-      <table class="periods">
-        <thead><tr><th scope="col">Period</th><th scope="col">XTEN bought</th><th scope="col">USD spent</th><th scope="col">Avg price</th></tr></thead>
-        <tbody id="perBody"></tbody>
+      <table class="periods" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Period</th><th role="columnheader" scope="col">XTEN bought</th><th role="columnheader" scope="col">USD spent</th><th role="columnheader" scope="col">Avg price</th></tr></thead>
+        <tbody role="rowgroup" id="perBody"></tbody>
       </table>
       <p class="lastbuy" id="lastBuy" hidden></p>
     </div>
@@ -164,7 +219,8 @@ a{color:var(--accent)}
 .facts{margin:26px 0 0;padding:0;list-style:none}
 .facts li{padding:14px 0;border-top:1px solid var(--line);color:var(--ink-soft);font-size:15px;line-height:1.55}
 .facts li b{color:var(--ink);font-weight:500}
-@media (max-width:900px){.split{grid-template-columns:1fr}}
+@media (max-width:980px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 44px}}
+@media (max-width:719px){.split{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec wrap split">
   <div>
@@ -184,13 +240,16 @@ a{color:var(--accent)}
 .chart+.chart{padding:0 0 0 40px;border-left:1px solid var(--line)}
 .chart-host{margin-top:18px;min-height:250px}
 .chart-host svg{display:block;max-width:100%}
-.chart-host text{font-family:var(--mono);fill:rgba(255,255,255,.5);font-size:10.5px}
+.chart-host svg:focus{outline:none}
+.chart-host svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.chart-host text{font-family:var(--mono);fill:rgba(255,255,255,.5);font-size:11px}
 .chart-host text.lab{fill:#e8e8e8;font-weight:500}
 .chart-host .hit{fill:transparent;outline:none}
 .chart-host .bar.on path{filter:brightness(1.25)}
 .chart-host .hit:focus-visible{stroke:var(--accent);stroke-width:2}
 details.tv{margin-top:10px;font-size:12px}
 details.tv summary{cursor:pointer;color:var(--ink-2)}
+@media (pointer:coarse){details.tv summary{padding:11px 0}}
 details.tv table{margin-top:8px;border-collapse:collapse}
 details.tv td,details.tv th{padding:3px 18px 3px 0;text-align:left;font-weight:400}
 details.tv th{color:var(--ink-2)}
@@ -209,7 +268,17 @@ details.tv th{color:var(--ink-2)}
 .lbody .lrow:hover{background:rgba(255,255,255,.03)}
 .more{margin-top:16px}
 @media (max-width:900px){.charts{grid-template-columns:1fr}.chart{padding:0}.chart+.chart{padding:32px 0 0;margin-top:32px;border-left:0;border-top:1px solid var(--line)}}
-@media (max-width:640px){.lrow{grid-template-columns:.95fr .9fr 1.15fr 1fr;padding:0}.lrow>:nth-child(5){display:none}.lrow .n{font-size:11.5px}.ladder{font-size:13px}.lhead{font-size:11px}}
+/* phones: four columns, a fixed first one so the day never runs into the price */
+@media (max-width:640px){
+  .ladder{font-size:13px}
+  .lrow{grid-template-columns:62px minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1.1fr);padding:0}
+  .lrow>:nth-child(5){display:none}
+  .lrow .n{font-size:12px}
+  .lhead{font-size:11px}
+  .lrow .d small{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+  .lrow.is-today .d::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;transform:translateY(-1px)}
+}
+@media (max-width:349px){.lrow .n{font-size:11px}}
 </style>
 <section class="sec wrap">
   <h2>Day by day</h2>
@@ -240,6 +309,8 @@ details.tv th{color:var(--ink-2)}
 .close{border-top:1px solid var(--line);padding-top:44px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px 40px}
 .close p{font-size:clamp(20px,2.5vw,26px);font-weight:500;letter-spacing:-.02em;line-height:1.25;max-width:27ch;text-wrap:balance}
 .close .row{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:560px){.close .row{display:grid;grid-template-columns:1fr 1fr;width:100%}.close .row .btn-primary{grid-column:1/-1}}
+@media (pointer:coarse){.close textarea{font-size:16px}}
 .close textarea{flex-basis:100%;width:100%;min-height:120px;border-radius:8px;border:1px solid var(--line);background:#000;color:var(--ink-soft);font:400 12px/1.5 var(--mono);padding:10px}
 .foot{margin-top:64px;padding-bottom:48px;color:var(--ink-2);font-size:12px}
 .foot-in{border-top:1px solid var(--line);padding-top:22px}
@@ -270,7 +341,7 @@ const REF_URL  = "https://app.extended.exchange/join/HUNDERT";
 const SITE_URL = /claude|anthropic|localhost|^$/.test(location.hostname) ? "" : location.origin + location.pathname;   // added to the share text on the public site
 
 /* ---------- snapshot used until data.json loads ---------- */
-let DATA = {"asOf":1796907320,"price":0.16183,"supply":{"circulating":279500000,"max":1000000000},"budget":7500000,"staked":10000000,"burnStart":1796846188,"hardDeadline":"2027-04-30","days":[["2026-11-30",525669,73011.22],["2026-12-01",1306094,189259.96],["2026-12-02",862218,110662.88],["2026-12-03",1390662,169440.95],["2026-12-04",1103012,136430.66],["2026-12-05",376118,38127.89],["2026-12-06",361572,34899.3],["2026-12-07",2260181,254329.7],["2026-12-08",1613757,213061.05],["2026-12-09",200717,28214.11]],"fills":[[1796846188,183,26.352],[1796846302,336,48.3225],[1796846538,3455,490.9062],[1796847541,206,29.1366],[1796847762,135,19.0593],[1796848085,234,33.1865],[1796848848,98,13.818],[1796848956,246,34.6663],[1796849257,222,31.2931],[1796849343,236,33.2713],[1796849542,231,32.5687],[1796850340,1009,142.4675],[1796850523,387,54.567],[1796852426,214,30.6962],[1796852435,27,3.878],[1796853447,83,11.9396],[1796854241,899,127.9046],[1796855014,257,36.5942],[1796855352,163,23.2047],[1796856152,512,72.8781],[1796856536,47,6.6698],[1796857664,1191,168.5221],[1796857930,135,19.0944],[1796858835,566,81.0852],[1796858954,588,84.1781],[1796860020,270,38.8961],[1796860920,12,1.7293],[1796861146,15,2.153],[1796861602,75,10.7203],[1796862347,15,2.142],[1796862965,14,1.9769],[1796864387,969,136.4255],[1796864815,75,10.6099],[1796865373,14,1.9757],[1796866049,70669,10105.667],[1796866106,30753,4397.9865],[1796866210,25279,3614.897],[1796866457,129189,18603.216],[1796866773,74713,10750.6856],[1796866921,26004,3754.0136],[1796867176,38214,5550.1322],[1796867311,18451,2705.1441],[1796867670,2069,307.4327],[1796868103,953,143.3407],[1796868240,1304,196.6699],[1796868870,20,2.9986],[1796869210,99,14.7993],[1796869301,10,1.4835],[1796869364,551,83.201],[1796869538,30642,4620.8136],[1796870013,84667,12762.8516],[1796870656,19123,2925.4824],[1796870819,1497,227.7728],[1796871030,540,82.1137],[1796871129,86,13.0892],[1796871687,848,128.8295],[1796871922,12600,1888.6287],[1796872020,11728,1759.304],[1796872300,98439,14749.2333],[1796872500,24005,3600.75],[1796882947,131,20.835],[1796883137,37,5.8922],[1796883198,62,9.8499],[1796884425,61,9.7191],[1796885460,192,30.5856],[1796885565,85,13.5244],[1796885804,11,1.7502],[1796885948,194,30.8673],[1796886007,156,24.7166],[1796886411,1,0.1585],[1796886614,1,0.1588],[1796886961,85,13.5575],[1796887214,259,41.1784],[1796887502,70,11.1271],[1796888015,169,26.9113],[1796888107,90,14.3253],[1796888515,227,36.1951],[1796888570,95,15.1172],[1796889188,276,43.8342],[1796889827,62,9.9002],[1796889995,131,20.92],[1796890432,442,70.755],[1796890680,135,21.529],[1796890841,178,28.4585],[1796890945,386,61.9183],[1796891619,377,60.3088],[1796891712,187,29.9163],[1796892168,66,10.5593],[1796892372,105,16.8231],[1796892491,56,8.9914],[1796892578,42,6.7477],[1796892614,64,10.2822],[1796893037,253,40.8541],[1796893307,329,53.0653],[1796893364,185,29.8627],[1796893633,826,133.4735],[1796893692,899,145.1795],[1796893755,101,16.3105],[1796893802,43886,6698.759],[1796893869,920,138.6072],[1796893921,212,33.1462],[1796894080,6165,911.2486],[1796894118,1029,152.7242],[1796894511,9089,1341.5743],[1796894658,19200,2968.6998],[1796894887,7957,1239.5889],[1796895246,167,26.2958],[1796895578,558,87.4644],[1796895808,144,22.3042],[1796896405,21,3.268],[1796896989,455,71.5487],[1796897305,149,23.5033],[1796897807,163,25.7736],[1796898000,168,26.581],[1796898472,179,28.4735],[1796899231,143,22.9143],[1796899691,40,6.4332],[1796901708,122,19.6786],[1796901998,3530,570.045],[1796902125,1494,240.7253],[1796902211,668,108.3496],[1796902376,125,20.2725],[1796902505,169,27.3949],[1796902551,577,93.3667],[1796902635,364,58.8286],[1796902705,242,39.1881],[1796902869,566,91.3823],[1796902976,48,7.7472],[1796903186,132,21.2906],[1796903363,177,28.612],[1796903695,309,50.0462],[1796903860,74,11.9865],[1796904038,80,12.9624],[1796904189,123,19.8018],[1796904280,115,18.4977],[1796904376,23,3.6993],[1796904493,365,58.4628],[1796904570,174,27.8139],[1796904633,188,29.8788],[1796904687,188,29.8788],[1796904798,130,20.722],[1796905423,31,4.8989],[1796907034,71,11.4722]],"priceSeries":[[1796245200,0.12853],[1796256000,0.12452],[1796266800,0.11888],[1796277600,0.1228],[1796288400,0.1226],[1796299200,0.1289],[1796310000,0.12505],[1796320800,0.12888],[1796331600,0.12936],[1796342400,0.13065],[1796353200,0.13052],[1796364000,0.12591],[1796374800,0.12503],[1796385600,0.13116],[1796396400,0.12588],[1796407200,0.12575],[1796418000,0.1159],[1796428800,0.1039],[1796439600,0.10915],[1796450400,0.10995],[1796461200,0.09606],[1796472000,0.09706],[1796482800,0.0986],[1796493600,0.09495],[1796504400,0.09608],[1796515200,0.08877],[1796526000,0.1002],[1796536800,0.09775],[1796547600,0.09633],[1796558400,0.094],[1796569200,0.0988],[1796580000,0.10215],[1796590800,0.09964],[1796601600,0.10206],[1796612400,0.1021],[1796623200,0.10254],[1796634000,0.1082],[1796644800,0.11102],[1796655600,0.11478],[1796666400,0.11261],[1796677200,0.11647],[1796688000,0.12135],[1796698800,0.1316],[1796709600,0.13271],[1796720400,0.13331],[1796731200,0.1364],[1796742000,0.13285],[1796752800,0.13217],[1796763600,0.13256],[1796774400,0.13416],[1796785200,0.13525],[1796796000,0.14196],[1796806800,0.1367],[1796817600,0.14476],[1796828400,0.15149],[1796839200,0.14107],[1796850000,0.1442],[1796860800,0.15225],[1796871600,0.1589],[1796882400,0.16093],[1796893200,0.1613],[1796904000,0.16183]],"lastFillT":1796907034,"acctXten":823328,"holderRank":1};
+let DATA = {"asOf":1796907939,"price":0.16246,"supply":{"circulating":279500000,"max":1000000000},"budget":7500000,"staked":10000000,"burnStart":1796846188,"hardDeadline":"2027-04-30","days":[["2026-11-30",525669,73011.22],["2026-12-01",1306094,189259.96],["2026-12-02",862218,110662.88],["2026-12-03",1390662,169440.95],["2026-12-04",1103012,136430.66],["2026-12-05",376118,38127.89],["2026-12-06",361572,34899.3],["2026-12-07",2260181,254329.7],["2026-12-08",1613757,213061.05],["2026-12-09",200717,28214.11]],"fills":[[1796846188,183,26.352],[1796846302,336,48.3225],[1796846538,3455,490.9062],[1796847541,206,29.1366],[1796847762,135,19.0593],[1796848085,234,33.1865],[1796848848,98,13.818],[1796848956,246,34.6663],[1796849257,222,31.2931],[1796849343,236,33.2713],[1796849542,231,32.5687],[1796850340,1009,142.4675],[1796850523,387,54.567],[1796852426,214,30.6962],[1796852435,27,3.878],[1796853447,83,11.9396],[1796854241,899,127.9046],[1796855014,257,36.5942],[1796855352,163,23.2047],[1796856152,512,72.8781],[1796856536,47,6.6698],[1796857664,1191,168.5221],[1796857930,135,19.0944],[1796858835,566,81.0852],[1796858954,588,84.1781],[1796860020,270,38.8961],[1796860920,12,1.7293],[1796861146,15,2.153],[1796861602,75,10.7203],[1796862347,15,2.142],[1796862965,14,1.9769],[1796864387,969,136.4255],[1796864815,75,10.6099],[1796865373,14,1.9757],[1796866049,70669,10105.667],[1796866106,30753,4397.9865],[1796866210,25279,3614.897],[1796866457,129189,18603.216],[1796866773,74713,10750.6856],[1796866921,26004,3754.0136],[1796867176,38214,5550.1322],[1796867311,18451,2705.1441],[1796867670,2069,307.4327],[1796868103,953,143.3407],[1796868240,1304,196.6699],[1796868870,20,2.9986],[1796869210,99,14.7993],[1796869301,10,1.4835],[1796869364,551,83.201],[1796869538,30642,4620.8136],[1796870013,84667,12762.8516],[1796870656,19123,2925.4824],[1796870819,1497,227.7728],[1796871030,540,82.1137],[1796871129,86,13.0892],[1796871687,848,128.8295],[1796871922,12600,1888.6287],[1796872020,11728,1759.304],[1796872300,98439,14749.2333],[1796872500,24005,3600.75],[1796882947,131,20.835],[1796883137,37,5.8922],[1796883198,62,9.8499],[1796884425,61,9.7191],[1796885460,192,30.5856],[1796885565,85,13.5244],[1796885804,11,1.7502],[1796885948,194,30.8673],[1796886007,156,24.7166],[1796886411,1,0.1585],[1796886614,1,0.1588],[1796886961,85,13.5575],[1796887214,259,41.1784],[1796887502,70,11.1271],[1796888015,169,26.9113],[1796888107,90,14.3253],[1796888515,227,36.1951],[1796888570,95,15.1172],[1796889188,276,43.8342],[1796889827,62,9.9002],[1796889995,131,20.92],[1796890432,442,70.755],[1796890680,135,21.529],[1796890841,178,28.4585],[1796890945,386,61.9183],[1796891619,377,60.3088],[1796891712,187,29.9163],[1796892168,66,10.5593],[1796892372,105,16.8231],[1796892491,56,8.9914],[1796892578,42,6.7477],[1796892614,64,10.2822],[1796893037,253,40.8541],[1796893307,329,53.0653],[1796893364,185,29.8627],[1796893633,826,133.4735],[1796893692,899,145.1795],[1796893755,101,16.3105],[1796893802,43886,6698.759],[1796893869,920,138.6072],[1796893921,212,33.1462],[1796894080,6165,911.2486],[1796894118,1029,152.7242],[1796894511,9089,1341.5743],[1796894658,19200,2968.6998],[1796894887,7957,1239.5889],[1796895246,167,26.2958],[1796895578,558,87.4644],[1796895808,144,22.3042],[1796896405,21,3.268],[1796896989,455,71.5487],[1796897305,149,23.5033],[1796897807,163,25.7736],[1796898000,168,26.581],[1796898472,179,28.4735],[1796899231,143,22.9143],[1796899691,40,6.4332],[1796901708,122,19.6786],[1796901998,3530,570.045],[1796902125,1494,240.7253],[1796902211,668,108.3496],[1796902376,125,20.2725],[1796902505,169,27.3949],[1796902551,577,93.3667],[1796902635,364,58.8286],[1796902705,242,39.1881],[1796902869,566,91.3823],[1796902976,48,7.7472],[1796903186,132,21.2906],[1796903363,177,28.612],[1796903695,309,50.0462],[1796903860,74,11.9865],[1796904038,80,12.9624],[1796904189,123,19.8018],[1796904280,115,18.4977],[1796904376,23,3.6993],[1796904493,365,58.4628],[1796904570,174,27.8139],[1796904633,188,29.8788],[1796904687,188,29.8788],[1796904798,130,20.722],[1796905423,31,4.8989],[1796907034,71,11.4722],[1796907500,26,4.213],[1796907760,77,12.4986]],"priceSeries":[[1796245200,0.12853],[1796256000,0.12452],[1796266800,0.11888],[1796277600,0.1228],[1796288400,0.1226],[1796299200,0.1289],[1796310000,0.12505],[1796320800,0.12888],[1796331600,0.12936],[1796342400,0.13065],[1796353200,0.13052],[1796364000,0.12591],[1796374800,0.12503],[1796385600,0.13116],[1796396400,0.12588],[1796407200,0.12575],[1796418000,0.1159],[1796428800,0.1039],[1796439600,0.10915],[1796450400,0.10995],[1796461200,0.09606],[1796472000,0.09706],[1796482800,0.0986],[1796493600,0.09495],[1796504400,0.09608],[1796515200,0.08877],[1796526000,0.1002],[1796536800,0.09775],[1796547600,0.09633],[1796558400,0.094],[1796569200,0.0988],[1796580000,0.10215],[1796590800,0.09964],[1796601600,0.10206],[1796612400,0.1021],[1796623200,0.10254],[1796634000,0.1082],[1796644800,0.11102],[1796655600,0.11478],[1796666400,0.11261],[1796677200,0.11647],[1796688000,0.12135],[1796698800,0.1316],[1796709600,0.13271],[1796720400,0.13331],[1796731200,0.1364],[1796742000,0.13285],[1796752800,0.13217],[1796763600,0.13256],[1796774400,0.13416],[1796785200,0.13525],[1796796000,0.14196],[1796806800,0.1367],[1796817600,0.14476],[1796828400,0.15149],[1796839200,0.14107],[1796850000,0.1442],[1796860800,0.15225],[1796871600,0.1589],[1796882400,0.16093],[1796893200,0.1613],[1796904000,0.16246]],"lastFillT":1796907760,"acctXten":823431,"holderRank":1};
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -305,6 +376,11 @@ function showTip(x, y, build) {
   tip.style.left = L + "px"; tip.style.top = T + "px";
 }
 function hideTip() { tip.hidden = true; }
+let tipOff = null;   // closes whichever tooltip is open
+const closeTip = () => { if (tipOff) { const f = tipOff; tipOff = null; f(); } };
+const byTouch = ev => ev.pointerType === "touch" || ev.pointerType === "pen";
+document.addEventListener("pointerdown", ev => { if (byTouch(ev) && !ev.target.closest(".chart-host")) closeTip(); }, { passive: true });
+addEventListener("scroll", closeTip, { passive: true });
 function tipRow(parent, color, value, label) {
   const row = H("div", null, "t-row");
   if (color) { const k = H("span", null, "t-key"); k.style.background = color; row.appendChild(k); }
@@ -344,12 +420,17 @@ function renderText() {
   $("hLede").textContent = "That is " + pct(all.xten / circ) + " of the circulating supply, bought on the open market for " + usd0(all.usd) + " at an average of " + px(avg) + ". XTEN trades at " + px(price) + " now.";
 
   const tape = $("tape"); tape.textContent = "";
-  for (const [k, val] of [["XTEN", px(price)], ["Market cap", cusd(price * circ)], ["FDV", cusd(price * max)], ["Circulating supply", compact(circ)], ["Buyback budget", bud], ["Spent", cusd(all.usd)], ["Left vs market cap", pct(left / (price * circ), 1)]]) {
+  for (const [k, val] of [["XTEN", px(price)], ["Market cap", cusd(price * circ)], ["FDV", cusd(price * max)], ["Circulating supply", compact(circ)], ["Buyback budget", bud], ["Spent", cusd(all.usd)], ["Left", cusd(left)]]) {
     const d = H("div"); d.appendChild(H("span", k)); d.appendChild(H("b", val)); tape.appendChild(d);
   }
 
   const pb = $("perBody"); pb.textContent = "";
-  M.periods.forEach(([name, s], i) => { const tr = H("tr"); const th = H("th", name.replace(" (UTC)", ""), i === 0 ? "live" : ""); if (/UTC/.test(name)) th.appendChild(H("span", " (UTC)", "utc")); th.scope = "row"; tr.appendChild(th); tr.appendChild(H("td", int(s.xten))); tr.appendChild(H("td", usd0(s.usd))); tr.appendChild(H("td", s.xten ? px(s.usd / s.xten) : "n/a")); pb.appendChild(tr); });
+  M.periods.forEach(([name, s], i) => {
+    const tr = H("tr", null, s.xten ? "" : "none"); tr.setAttribute("role", "row");
+    const th = H("th", name.replace(" (UTC)", ""), i === 0 ? "live" : ""); if (/UTC/.test(name)) th.appendChild(H("span", " (UTC)", "utc")); th.scope = "row"; th.setAttribute("role", "rowheader"); tr.appendChild(th);
+    for (const v of [int(s.xten), usd0(s.usd), s.xten ? px(s.usd / s.xten) : "n/a"]) { const td = H("td", v); td.setAttribute("role", "cell"); tr.appendChild(td); }
+    pb.appendChild(tr);
+  });
   const lb = $("lastBuy"); lb.textContent = ""; lb.hidden = !lastFill;
   if (lastFill) { lb.appendChild(document.createTextNode("Last purchase seen on the explorer: ")); lb.appendChild(H("b", stamp(lastFill[0]))); }
 
@@ -412,10 +493,10 @@ function renderRings() {
   arc(110, proj, "rgba(0,188,132,.36)");
   arc(110, share, GREEN, "glow");
   requestAnimationFrame(() => requestAnimationFrame(() => arcs.forEach(([c, d]) => c.setAttribute("stroke-dasharray", d))));
-  const mid = H("div", null, "mid"); mid.appendChild(H("b", pct(share))); mid.appendChild(H("span", "of circulating supply bought back")); host.appendChild(mid);
+  const mid = H("div", null, "mid"); mid.appendChild(H("b", pct(share))); mid.appendChild(H("span", "of circulating supply")); host.appendChild(mid);
   const row = (color, label, value) => { const li = H("li"); const sw = H("span", null, "swatch"); sw.style.background = color; li.appendChild(sw); li.appendChild(document.createTextNode(label)); li.appendChild(H("b", value)); leg.appendChild(li); };
   row(GREEN, "Bought back so far", pct(share));
-  row("rgba(0,188,132,.36)", "If the rest is spent at today's price", "+" + pct(proj - share, 1));
+  row("rgba(0,188,132,.36)", "Rest of budget at today's price", "+" + pct(proj - share, 1));
   row("#ededed", "Share of the budget spent", pct(used, 1));
 }
 
@@ -442,14 +523,16 @@ function drawSpend() {
     if (d === peak || (d === lastDay && band >= 40)) S("text", { x: cx, y: yt - 6, "text-anchor": "middle", class: "lab" }, svg).textContent = cusd(d.usd);
     if (i % every === 0) S("text", { x: cx, y: Ht - 8, "text-anchor": "middle" }, svg).textContent = dayLabel(d.date);
     const hit = S("rect", { class: "hit", x: m.l + band * i, y: m.t, width: band, height: Ht - m.t - m.b, tabindex: 0, role: "img", "aria-label": dayLabel(d.date) + ": " + usd0(d.usd) + " spent, " + int(d.xten) + " XTEN bought" }, svg);
-    const say = (cxp, cyp) => { g.classList.add("on"); showTip(cxp, cyp, t => {
+    const off = () => { g.classList.remove("on"); hideTip(); };
+    const say = (cxp, cyp) => { if (tipOff !== off) closeTip(); tipOff = off; g.classList.add("on"); showTip(cxp, cyp, t => {
       t.appendChild(H("div", dayLabel(d.date) + " (UTC)", "t-head"));
       tipRow(t, GREEN, usd0(d.usd), "spent"); tipRow(t, null, int(d.xten), "XTEN bought"); tipRow(t, null, px(d.usd / d.xten), "average price");
     }); };
-    hit.addEventListener("pointermove", ev => say(ev.clientX, ev.clientY));
-    hit.addEventListener("pointerleave", () => { g.classList.remove("on"); hideTip(); });
+    hit.addEventListener("pointermove", ev => { if (!byTouch(ev)) say(ev.clientX, ev.clientY); });
+    hit.addEventListener("pointerleave", ev => { if (!byTouch(ev) && tipOff === off) closeTip(); });
+    hit.addEventListener("click", ev => say(ev.clientX, ev.clientY));
     hit.addEventListener("focus", () => { const rc = hit.getBoundingClientRect(); say(rc.left + rc.width / 2, rc.top + 20); });
-    hit.addEventListener("blur", () => { g.classList.remove("on"); hideTip(); });
+    hit.addEventListener("blur", () => { if (tipOff === off) closeTip(); });
   });
 }
 
@@ -488,16 +571,19 @@ function drawPrice() {
   const cross = S("line", { y1: m.t, y2: Ht - m.b, stroke: "rgba(255,255,255,.24)", "stroke-width": 1, visibility: "hidden" }, svg);
   const dot = S("circle", { r: 5, fill: GREEN, stroke: "#080808", "stroke-width": 2, visibility: "hidden" }, svg);
   let cur = pts.length - 1;
-  const at = (i, cxp, cyp) => { cur = i; const p = pts[i]; cross.setAttribute("x1", x(p[0])); cross.setAttribute("x2", x(p[0])); cross.setAttribute("visibility", "visible");
+  const off = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); };
+  const at = (i, cxp, cyp) => { if (tipOff !== off) closeTip(); tipOff = off; cur = i; const p = pts[i]; cross.setAttribute("x1", x(p[0])); cross.setAttribute("x2", x(p[0])); cross.setAttribute("visibility", "visible");
     dot.setAttribute("cx", x(p[0])); dot.setAttribute("cy", y(p[1])); dot.setAttribute("visibility", "visible");
     showTip(cxp, cyp, t => { t.appendChild(H("div", stamp(p[0]), "t-head")); tipRow(t, GREEN, px(p[1]), "XTEN price"); const df = p[1] / avg - 1; tipRow(t, "rgba(255,255,255,.5)", (df >= 0 ? "+" : "") + (df * 100).toFixed(1) + "%", "vs average buy price"); }); };
-  const off = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); };
   const ov = S("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: Ht - m.t - m.b, fill: "transparent" }, svg);
-  ov.addEventListener("pointermove", ev => { const r = svg.getBoundingClientRect(); const tx = t0 + (ev.clientX - r.left - m.l) / (W - m.l - m.r) * (t1 - t0); let bi = 0, bd = Infinity; pts.forEach((p, i) => { const dd = Math.abs(p[0] - tx); if (dd < bd) { bd = dd; bi = i; } }); at(bi, ev.clientX, ev.clientY); });
-  ov.addEventListener("pointerleave", off);
-  const kb = i => { const r = svg.getBoundingClientRect(); at(i, r.left + x(pts[i][0]), r.top + y(pts[i][1])); };
+  ov.style.touchAction = "pan-y";   // a sideways drag reads the chart, an up or down drag still scrolls the page
+  const pick = ev => { const r = svg.getBoundingClientRect(), k = r.width / W; const tx = t0 + ((ev.clientX - r.left) / k - m.l) / (W - m.l - m.r) * (t1 - t0); let bi = 0, bd = Infinity; pts.forEach((p, i) => { const dd = Math.abs(p[0] - tx); if (dd < bd) { bd = dd; bi = i; } }); at(bi, ev.clientX, ev.clientY); };
+  ov.addEventListener("pointermove", pick);
+  ov.addEventListener("pointerdown", pick);
+  ov.addEventListener("pointerleave", ev => { if (!byTouch(ev) && tipOff === off) closeTip(); });
+  const kb = i => { const r = svg.getBoundingClientRect(), k = r.width / W; at(i, r.left + x(pts[i][0]) * k, r.top + y(pts[i][1])); };
   svg.addEventListener("focus", () => kb(cur));
-  svg.addEventListener("blur", off);
+  svg.addEventListener("blur", () => { if (tipOff === off) closeTip(); });
   svg.addEventListener("keydown", ev => { if (ev.key === "ArrowLeft") { kb(Math.max(0, cur - 1)); ev.preventDefault(); } if (ev.key === "ArrowRight") { kb(Math.min(pts.length - 1, cur + 1)); ev.preventDefault(); } });
 
   const tb = $("priceTable"); tb.textContent = "";
@@ -512,7 +598,7 @@ function renderLadder() {
   const LIMIT = 14, desc = M.rows.slice().reverse(), maxU = Math.max(1, ...desc.map(r => r.usd)), today = iso(M.D.asOf);
   const cell = (text, cls, role) => { const s = H("span", text, cls); s.setAttribute("role", role || "cell"); return s; };
   desc.forEach((r, i) => {
-    const row = H("div", null, "lrow"); row.setAttribute("role", "row"); if (i >= LIMIT && !showAll) row.hidden = true;
+    const row = H("div", null, r.date === today ? "lrow is-today" : "lrow"); row.setAttribute("role", "row"); if (i >= LIMIT && !showAll) row.hidden = true;
     row.style.setProperty("--w", Math.max(.4, r.usd / maxU * 100).toFixed(2) + "%");
     const d = cell(dayLabel(r.date), "d", "rowheader"); if (r.date === today) d.appendChild(H("small", "today"));
     row.appendChild(d); row.appendChild(cell(px(r.usd / r.xten), "n p")); row.appendChild(cell(int(r.xten), "n")); row.appendChild(cell(usd0(r.usd), "n")); row.appendChild(cell(int(r.cum), "n"));
@@ -525,7 +611,7 @@ function renderLadder() {
 $("moreBtn").addEventListener("click", () => { showAll = !showAll; renderLadder(); });
 
 /* ---------- boot ---------- */
-function renderAll() { model(DATA); renderText(); renderRings(); drawSpend(); drawPrice(); renderLadder(); }
+function renderAll() { closeTip(); model(DATA); renderText(); renderRings(); drawSpend(); drawPrice(); renderLadder(); }
 renderAll();
 let raf = 0;
 new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { drawSpend(); drawPrice(); }); }).observe($("charts"));
