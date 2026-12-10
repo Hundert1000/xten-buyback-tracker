@@ -431,7 +431,7 @@ function model(D) {
   const daysLeft = Math.max(0, Math.ceil((end - now) / 864e5));
   const left = Math.max(0, D.budget - all.usd);
   const lastFill = (D.fills || []).reduce((a, f) => !a || f[0] > a[0] ? f : a, null);
-  const stk = D.staking && D.staking.staked > 0 ? D.staking : null;
+  const stk = liveStake || (D.staking && D.staking.staked > 0 ? D.staking : null);
   M = { D, rows, all, periods, end, daysLeft, left, lastFill, stk, avg: all.usd / all.xten, circ: D.supply.circulating, max: D.supply.max,
         price: D.price, hypX: left / D.price, series: D.priceSeries };
 }
@@ -474,7 +474,8 @@ function renderText() {
   const facts = $("facts"); facts.textContent = "";
   const addFact = (...parts) => { const li = H("li"); parts.forEach((p, i) => li.appendChild(i % 2 ? H("b", p) : document.createTextNode(p))); facts.appendChild(li); };
   const worth = all.xten * price, pnl = worth - all.usd;
-  if (stk) addFact("", compact(stk.staked) + " XTEN is staked", ", ", pct(stk.staked / circ, 1), " of the circulating supply." + (stk.queued >= 1000 ? " Another " + compact(stk.queued) + " XTEN is waiting in the seven-day unstaking queue." : ""));
+  const stkOld = stk && stk !== liveStake && Date.now() / 1000 - stk.t > 2 * 3600;   // only the stored figure is available and it has aged
+  if (stk) addFact("", compact(stk.staked) + " XTEN is staked", ", ", pct(stk.staked / circ, 1), " of the circulating supply." + (stk.queued >= 1000 ? " Another " + compact(stk.queued) + " XTEN is waiting in the seven-day unstaking queue." : "") + (stkOld ? " Figure from " + stampLocal(stk.t) + "." : ""));
   addFact("The bought tokens are worth ", cusd(worth), " at today's price. They cost ", px(avg), " on average, so they are ", (pnl >= 0 ? "up " : "down ") + cusd(Math.abs(pnl)), ".");
   addFact("At the average pace so far, ", cusd(perDay) + " a day", ", the remaining budget would last about ", Math.round(left / perDay) + " days", ".");
   addFact("At today's price the unspent budget would buy about ", compact(hypX) + " XTEN", ", another ", pct(hypX / circ, 1), " of the circulating supply.");
@@ -499,6 +500,32 @@ function renderText() {
   $("shareText").value = text;
   document.querySelectorAll(".share-x").forEach(a => a.href = "https://x.com/intent/post?text=" + encodeURIComponent(text));
   document.querySelectorAll("[data-ref]").forEach(a => a.href = REF_URL);
+}
+
+/* ---------- staked XTEN, read live from the staking contract on Arc ---------- */
+// The stored figure in data.json is shown first; this replaces it with a fresh on-chain read when the Arc explorer answers.
+const ARC_RPC = "https://explorer.arc.io/api/eth-rpc", STAKING = "0x10DeDe5C643bB96759EdFE6c482AE9Ab25588cf1";
+let liveStake = null;
+async function arcCall(payload) {
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 8000);
+  try { const r = await fetch(ARC_RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: c.signal }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); }
+  finally { clearTimeout(tm); }
+}
+async function readStake() {
+  try {
+    const call = (id, data) => ({ jsonrpc: "2.0", id, method: "eth_call", params: [{ to: STAKING, data }, "latest"] });
+    const list = (await arcCall(call(1, "0x44d00f82"))).result.slice(2);                                   // getVaults()
+    const n = parseInt(list.slice(64, 128), 16);
+    if (!(n > 0 && n <= 200)) return;
+    const vaults = []; for (let i = 0; i < n; i++) vaults.push(list.slice(128 + i * 64 + 24, 128 + (i + 1) * 64));
+    const res = await arcCall(vaults.map((v, i) => call(i + 1, "0x20ee1e44" + v.padStart(64, "0"))));     // getVaultState(address) for every vault, one batch
+    if (!Array.isArray(res) || res.length !== n) return;
+    let active = 0, reserved = 0;
+    for (const x of res) { const h = String(x.result || "").slice(2); if (h.length < 256) return; active += parseInt(h.slice(0, 64), 16) / 1e6; reserved += parseInt(h.slice(128, 192), 16) / 1e6; }
+    if (!(active > 0 && active + reserved <= M.max)) return;
+    liveStake = { staked: Math.round(active), queued: Math.round(reserved), vaults: n, t: Math.floor(Date.now() / 1000) };
+    M.stk = liveStake; renderText();
+  } catch (e) {}
 }
 
 /* ---------- freshness ---------- */
@@ -681,6 +708,7 @@ async function refresh() {
 }
 if (DATA_URL) { refresh(); setInterval(refresh, 120000); }
 setInterval(markFresh, 60000);
+readStake(); setInterval(readStake, 600000);
 </script>
 </body>
 </html>
