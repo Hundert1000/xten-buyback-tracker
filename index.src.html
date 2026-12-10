@@ -456,8 +456,9 @@ function renderText() {
     for (const v of [int(s.xten), usd0(s.usd), s.xten ? px(s.usd / s.xten) : "n/a"]) { const td = H("td", v); td.setAttribute("role", "cell"); tr.appendChild(td); }
     pb.appendChild(tr);
   });
-  const lb = $("lastBuy"); lb.textContent = ""; lb.hidden = !lastFill;
-  if (lastFill) { lb.appendChild(document.createTextNode("Last purchase seen on the explorer: ")); lb.appendChild(H("b", stampLocal(lastFill[0]))); lb.title = stamp(lastFill[0]); }
+  const lastT = Math.max(D.lastFillT || 0, lastFill ? lastFill[0] : 0);
+  const lb = $("lastBuy"); lb.textContent = ""; lb.hidden = !lastT;
+  if (lastT) { lb.appendChild(document.createTextNode("Last purchase seen on the explorer: ")); lb.appendChild(H("b", stampLocal(lastT))); lb.title = stamp(lastT); }
 
   $("note").textContent = "XTEN bought since the burn programme began on " + dayLabel(iso(D.burnStart)) + " is to be burned. Daily buys are capped at 25% of average daily volume. Extended's terms let it spend less than the budget, but it can also raise the budget, and in my opinion it will end up spending more.";
   const specs = $("specs"); specs.textContent = "";
@@ -483,7 +484,7 @@ function renderText() {
   addFact("The biggest buying day so far was ", dayLabel(peak.date), ": ", int(peak.xten) + " XTEN", " for " + usd0(peak.usd) + ".");
   addFact("So far ", pct(all.usd / D.budget, 1), " of the budget bought ", pct(all.xten / circ), " of the circulating supply.");
 
-  $("supplyNote").textContent = "Circulating supply is taken as about " + int(circ) + " XTEN and maximum supply as " + int(max) + " XTEN. Market cap and FDV use the last spot price on Extended. The pale arc in the ring is an illustration of what the unspent budget would buy at today's price. Days are UTC.";
+  $("supplyNote").textContent = "Circulating supply is taken as about " + int(circ) + " XTEN and maximum supply as " + int(max) + " XTEN. Market cap and FDV use the last spot price on Extended. The pale arc in the ring is an illustration of what the unspent budget would buy at today's price. Days are UTC." + (stk ? " Staked XTEN is the amount held in Extended's staking contract on Arc, read through the Arc explorer. XTEN waiting in the unstaking queue is not counted as staked." : "");
 
   const lines = [
     "Extended $XTEN buyback so far",
@@ -509,27 +510,34 @@ function markFresh() {
 }
 
 /* ---------- rings ---------- */
+// Built once; later data only moves the arcs and swaps the figures, so the fill animation does not restart on every refresh.
+let ringParts = null, ringVals = null;
+const RING_W = 20, ringLen = r => 2 * Math.PI * r, ringDash = (r, frac) => Math.max(0.01, frac * ringLen(r) - RING_W) + " " + ringLen(r);
+function applyRings() {
+  if (!ringParts || !ringVals) return;
+  ringParts.a1.setAttribute("stroke-dasharray", ringDash(140, ringVals.used));
+  ringParts.a2.setAttribute("stroke-dasharray", ringDash(110, ringVals.proj));
+  ringParts.a3.setAttribute("stroke-dasharray", ringDash(110, ringVals.share));
+}
 function renderRings() {
   const { all, circ, hypX, D } = M;
   const used = Math.min(1, all.usd / D.budget), share = Math.min(1, all.xten / circ), proj = Math.min(1, (all.xten + hypX) / circ);
-  const host = $("rings"), leg = $("ringLegend"); host.textContent = ""; leg.textContent = "";
+  const host = $("rings"), leg = $("ringLegend");
   host.setAttribute("aria-label", pct(share) + " of circulating supply bought back. Spending the rest of the budget at today's price would add about " + pct(proj - share, 1) + ". " + pct(used, 1) + " of the budget is spent.");
-  const SW = 20, svg = S("svg", { viewBox: "0 0 320 320", width: "100%" }, host);
-  const arcs = [];
-  const track = r => S("circle", { cx: 160, cy: 160, r, fill: "none", stroke: "rgba(255,255,255,.07)", "stroke-width": SW }, svg);
-  const arc = (r, frac, color, cls) => { const C = 2 * Math.PI * r, len = Math.max(0.01, frac * C - SW);
-    const c = S("circle", { cx: 160, cy: 160, r, fill: "none", stroke: color, "stroke-width": SW, "stroke-linecap": "round", "stroke-dasharray": "0.01 " + C, "stroke-dashoffset": -SW / 2, transform: "rotate(-90 160 160)", class: "arc " + (cls || "") }, svg);
-    arcs.push([c, len + " " + C]); };
-  track(140); track(110);
-  arc(140, used, "#ededed");
-  arc(110, proj, "rgba(0,188,132,.36)");
-  arc(110, share, GREEN, "glow");
-  requestAnimationFrame(() => requestAnimationFrame(() => arcs.forEach(([c, d]) => c.setAttribute("stroke-dasharray", d))));
-  const mid = H("div", null, "mid"); mid.appendChild(H("b", pct(share))); mid.appendChild(H("span", "of circulating supply")); host.appendChild(mid);
-  const row = (color, label, value) => { const li = H("li"); const sw = H("span", null, "swatch"); sw.style.background = color; li.appendChild(sw); li.appendChild(document.createTextNode(label)); li.appendChild(H("b", value)); leg.appendChild(li); };
-  row(GREEN, "Bought back so far", pct(share));
-  row("rgba(0,188,132,.36)", "Rest of budget at today's price", "+" + pct(proj - share, 1));
-  row("#ededed", "Share of the budget spent", pct(used, 1));
+  ringVals = { used, share, proj };
+  if (!ringParts) {
+    host.textContent = ""; leg.textContent = "";
+    const svg = S("svg", { viewBox: "0 0 320 320", width: "100%" }, host);
+    const track = r => S("circle", { cx: 160, cy: 160, r, fill: "none", stroke: "rgba(255,255,255,.07)", "stroke-width": RING_W }, svg);
+    const arc = (r, color, cls) => S("circle", { cx: 160, cy: 160, r, fill: "none", stroke: color, "stroke-width": RING_W, "stroke-linecap": "round", "stroke-dasharray": "0.01 " + ringLen(r), "stroke-dashoffset": -RING_W / 2, transform: "rotate(-90 160 160)", class: "arc " + (cls || "") }, svg);
+    track(140); track(110);
+    const a1 = arc(140, "#ededed"), a2 = arc(110, "rgba(0,188,132,.36)"), a3 = arc(110, GREEN, "glow");
+    const mid = H("div", null, "mid"), big = H("b"); mid.appendChild(big); mid.appendChild(H("span", "of circulating supply")); host.appendChild(mid);
+    const row = (color, label) => { const li = H("li"); const sw = H("span", null, "swatch"); sw.style.background = color; li.appendChild(sw); li.appendChild(document.createTextNode(label)); const b = H("b"); li.appendChild(b); leg.appendChild(li); return b; };
+    ringParts = { a1, a2, a3, big, v1: row(GREEN, "Bought back so far"), v2: row("rgba(0,188,132,.36)", "Rest of budget at today's price"), v3: row("#ededed", "Share of the budget spent") };
+    requestAnimationFrame(() => requestAnimationFrame(applyRings));   // first paint: the arcs grow from zero
+  } else applyRings();
+  ringParts.big.textContent = pct(share); ringParts.v1.textContent = pct(share); ringParts.v2.textContent = "+" + pct(proj - share, 1); ringParts.v3.textContent = pct(used, 1);
 }
 
 /* ---------- daily spend chart ---------- */
