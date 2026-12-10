@@ -4,28 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XTEN Buyback Tracker</title>
-<meta name="claude:search" content="Community tracker of Extended's XTEN token buyback. It shows how much XTEN was bought today, yesterday, in the last seven days and in total, the dollars spent, the average price, the share of circulating supply and how much of the buyback budget is left. A black, exchange-style page with two progress rings, a daily bar chart, a price chart, a table of daily purchases and a list of facts. Also called a buyback dashboard or burn tracker.">
+<meta name="claude:search" content="Community tracker of Extended's XTEN token buyback. It shows how much XTEN was bought today, yesterday, in the last seven days and in total, the dollars spent, the average price, the share of circulating supply and how much of the buyback budget is left. A dark, minimal page with a centered headline number, two progress rings over a green glow, a daily bar chart, a price chart, a table of daily purchases and a list of facts. Also called a buyback dashboard or burn tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
 <style>
-/* Plan: the black world of an exchange terminal. Inter, tabular figures, one green accent. The hero sits open on the page with a soft green glow behind two progress rings; everything below rests in quiet glass panels separated by hairlines. */
-:root{--page:#000;--ink:#ededed;--ink-soft:rgba(255,255,255,.68);--ink-2:rgba(255,255,255,.46);--line:rgba(255,255,255,.08);--rim:rgba(255,255,255,.16);--accent:#00bc84;--accent-d:#068a63;color-scheme:dark}
+/* Plan: near-black, airy and centered. Inter at medium weight with tight tracking for headlines and figures, Geist Mono caps for labels, one green accent, hairline dividers, soft 20px panels. The hero number stands alone; a striped green glow rises behind the main panel. */
+:root{--page:#080808;--ink:#e8e8e8;--ink-soft:rgba(255,255,255,.64);--ink-2:rgba(255,255,255,.5);--line:rgba(255,255,255,.08);--rim:rgba(255,255,255,.14);--accent:#00bc84;--mono:"Geist Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;background:var(--page)}
-body{margin:0;background:var(--page);color:var(--ink);font:400 14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 h1,h2,h3,p{margin:0}
-h2{font-size:15px;font-weight:600;line-height:1.3;letter-spacing:-.005em}
+h2{font-size:20px;font-weight:500;line-height:1.2;letter-spacing:-.02em}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.lbl{font-size:11px;font-weight:500;line-height:1.35;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 18px;border-radius:7px;border:1px solid var(--rim);font:600 13px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.04);color:var(--ink);transition:background .15s,color .15s,border-color .15s}
-.btn:hover{background:rgba(255,255,255,.1)}
-.btn-primary{background:var(--accent);border-color:var(--accent);color:#00130c}
-.btn-primary:hover{background:#19d79d;border-color:#19d79d}
+.lbl{font:400 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:20px;padding:26px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 18px;border-radius:6px;border:0;font:500 14px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.08);color:var(--ink);transition:background .15s}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn-primary{background:var(--accent);color:#080808}
+.btn-primary:hover{background:#19d79d}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -36,7 +36,7 @@ a{color:var(--accent)}
 .tip .t-head{color:var(--ink-2);margin-bottom:4px}
 .tip .t-row{display:flex;align-items:center;gap:6px}
 .tip .t-key{width:12px;height:3px;border-radius:2px;flex:none}
-.tip .t-row b{font-weight:600}
+.tip .t-row b{font-weight:500}
 .tip .t-row span.l{color:var(--ink-soft)}
 </style>
 
@@ -45,16 +45,17 @@ a{color:var(--accent)}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-top:14px;padding-bottom:14px}
 .brand{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-right:auto}
 .brand img{height:22px;width:auto;margin-right:2px}
-.brand b{font-size:16px;font-weight:700;letter-spacing:-.015em}
+.brand b{font-size:17px;font-weight:500;letter-spacing:-.02em}
 .brand span{font-size:13px;color:var(--ink-2)}
 .brand a{color:var(--ink-soft);text-decoration:none}
 .brand a:hover{color:var(--ink)}
-.fresh{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+.fresh{display:inline-flex;align-items:center;gap:8px;font:400 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .fresh i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(0,188,132,.18)}
-.tape{display:flex;gap:36px;overflow-x:auto;white-space:nowrap;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+.tape{display:flex;gap:44px;overflow-x:auto;white-space:nowrap;padding-top:13px;padding-bottom:13px;scrollbar-width:none}
 .tape::-webkit-scrollbar{display:none}
-.tape div{display:flex;flex-direction:column;gap:2px}
-.tape b{font-size:13px;font-weight:500;color:var(--ink)}
+.tape div{display:flex;flex-direction:column;gap:3px}
+.tape .lbl{font-size:11px;color:var(--ink-2)}
+.tape b{font-size:14px;font-weight:400;color:var(--ink)}
 </style>
 <header class="top">
   <div class="wrap">
@@ -66,70 +67,79 @@ a{color:var(--accent)}
 <div class="top"><div class="wrap" style="padding-top:0;padding-bottom:0"><div class="tape" id="tape" tabindex="0" aria-label="Market summary"></div></div></div>
 
 <style>
-.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:36px 56px;align-items:center;padding-top:56px;padding-bottom:48px}
-.hero::before{content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:64%;background:radial-gradient(closest-side,rgba(0,188,132,.2),rgba(0,188,132,.06) 55%,transparent);pointer-events:none}
-.hero>*{min-width:0}
-.figure{font-size:clamp(44px,7.9vw,104px);font-weight:800;line-height:.96;letter-spacing:-.05em;margin-top:12px;font-variant-numeric:proportional-nums;overflow-wrap:anywhere}
-.figure .unit{display:inline-block;margin-left:.22em;font-size:.3em;font-weight:700;letter-spacing:0;color:var(--accent)}
-.lede{font-size:16px;line-height:1.55;color:var(--ink-soft);max-width:54ch;margin-top:18px;text-wrap:pretty}
-table.periods{width:100%;max-width:600px;border-collapse:collapse;font-size:13px;margin-top:30px}
-table.periods th,table.periods td{text-align:right;padding:10px 0 10px 16px;border-top:1px solid var(--line);white-space:nowrap;font-weight:400}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:80px}
+.figure{font-size:clamp(46px,9.2vw,116px);font-weight:500;line-height:1;letter-spacing:-.045em;margin-top:18px;font-variant-numeric:proportional-nums;overflow-wrap:anywhere}
+.figure .unit{display:inline-block;margin-left:.2em;font-size:.3em;font-weight:500;letter-spacing:-.01em;color:var(--accent)}
+.lede{font-size:16px;line-height:1.55;color:var(--ink-2);max-width:58ch;margin-top:22px;text-wrap:balance}
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.stage{position:relative;isolation:isolate;padding-top:92px}
+.stage::before{content:"";position:absolute;z-index:-1;left:50%;top:-150px;width:min(860px,96%);height:250px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,rgba(0,188,132,.6) 0 2px,rgba(0,188,132,.1) 2px 11px);-webkit-mask-image:radial-gradient(ellipse 50% 80% at 50% 100%,#000 4%,transparent 72%);mask-image:radial-gradient(ellipse 50% 80% at 50% 100%,#000 4%,transparent 72%);filter:blur(1.5px)}
+.stage::after{content:"";position:absolute;z-index:-1;left:50%;top:-80px;width:min(980px,100%);height:340px;transform:translateX(-50%);background:radial-gradient(ellipse 46% 52% at 50% 52%,rgba(0,188,132,.3),transparent 72%)}
+.frame{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:30px 52px;align-items:center;background:#0b0b0b;border:1px solid var(--rim);border-radius:20px;padding:36px}
+.frame>*{min-width:0}
+table.periods{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
+table.periods th,table.periods td{text-align:right;padding:12px 0 12px 16px;border-top:1px solid var(--line);white-space:nowrap;font-weight:400}
 table.periods thead th{border-top:0;padding-top:0}
 table.periods th:first-child,table.periods td:first-child{text-align:left;padding-left:0}
-table.periods tbody th{font-weight:600;color:var(--ink)}
-table.periods tbody tr:first-child th,table.periods tbody tr:first-child td{color:var(--accent);font-weight:600}
+table.periods tbody th{font-weight:500;color:var(--ink)}
+table.periods tbody tr:first-child th,table.periods tbody tr:first-child td{color:var(--accent);font-weight:500}
 .rings{display:flex;flex-direction:column;align-items:center;gap:22px}
-.ring-box{position:relative;width:min(320px,80vw)}
+.ring-box{position:relative;width:min(300px,76vw)}
 .ring-box svg{display:block;overflow:visible}
 .ring-box circle.arc{transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
 .ring-box circle.glow{filter:drop-shadow(0 0 9px rgba(0,188,132,.7))}
-.ring-box .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px}
-.ring-box .mid b{font-size:46px;font-weight:800;letter-spacing:-.045em;line-height:1.05;color:var(--accent);font-variant-numeric:proportional-nums}
+.ring-box .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.ring-box .mid b{font-size:44px;font-weight:500;letter-spacing:-.04em;line-height:1.05;color:var(--accent);font-variant-numeric:proportional-nums}
 .ring-box .mid span{font-size:12px;color:var(--ink-2);max-width:120px;line-height:1.35}
 .ring-legend{list-style:none;margin:0;padding:0;display:grid;gap:9px;width:100%;max-width:340px;font-size:13px;color:var(--ink-soft)}
 .ring-legend li{display:flex;align-items:center;gap:9px}
-.ring-legend b{margin-left:auto;padding-left:12px;color:var(--ink);font-weight:600;white-space:nowrap}
+.ring-legend b{margin-left:auto;padding-left:12px;color:var(--ink);font-weight:500;white-space:nowrap}
 .swatch{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
-@media (max-width:940px){.hero{grid-template-columns:1fr;padding-top:36px;padding-bottom:32px}.hero::before{inset:auto 0 0 0;width:100%;height:60%}}
-@media (max-width:430px){table.periods{font-size:12px}table.periods th,table.periods td{padding-left:8px}}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:30px 18px;margin-top:52px;text-align:center}
+.stat{min-width:0}
+.stat .v{font-size:22px;font-weight:500;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:proportional-nums}
+.stat .k{font-size:14px;color:var(--ink-2);margin-top:5px}
+.stat .s{font:400 11px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-top:5px}
+.delta{color:var(--accent)}
+.note{color:var(--ink-2);font-size:13px;margin:30px auto 0;max-width:86ch;text-align:center;text-wrap:balance}
+@media (max-width:980px){.frame{grid-template-columns:1fr;padding:24px 18px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.hero{padding-top:52px}.stage{padding-top:70px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}table.periods{font-size:12px}table.periods th,table.periods td{padding-left:6px}table.periods .lbl{font-size:10px;letter-spacing:.02em}}
 </style>
 <section class="hero wrap">
-  <div>
-    <p class="lbl">Bought back by Extended since Nov 30, 2026</p>
-    <h1 class="figure"><span id="hXten"></span><span class="unit">XTEN</span></h1>
-    <p class="lede" id="hLede"></p>
-    <table class="periods">
-      <thead><tr><th class="lbl" scope="col">Period</th><th class="lbl" scope="col">XTEN bought</th><th class="lbl" scope="col">USD spent</th><th class="lbl" scope="col">Avg price</th></tr></thead>
-      <tbody id="perBody"></tbody>
-    </table>
-  </div>
-  <div class="rings">
-    <div class="ring-box" id="rings" role="img"></div>
-    <ul class="ring-legend" id="ringLegend"></ul>
+  <p class="lbl">Bought back by Extended since Nov 30, 2026</p>
+  <h1 class="figure"><span id="hXten"></span><span class="unit">XTEN</span></h1>
+  <p class="lede" id="hLede"></p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" data-ref target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
+    <a class="btn share-x" target="_blank" rel="noopener">Share on X</a>
   </div>
 </section>
-
-<style>
-.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stat{background:#0a0a0a;padding:18px 20px;min-width:0}
-.stat .v{font-size:22px;font-weight:700;line-height:1.2;margin-top:6px;letter-spacing:-.025em;font-variant-numeric:proportional-nums}
-.stat .s{font-size:12px;color:var(--ink-2);margin-top:3px}
-.delta{color:var(--accent);font-weight:600}
-.note{color:var(--ink-2);font-size:12px;margin-top:12px;max-width:110ch}
-@media (max-width:1020px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:14px 14px}.stat .v{font-size:19px}}
-</style>
-<div class="wrap">
+<div class="wrap stage">
+  <section class="frame">
+    <div>
+      <p class="lbl">Buyback by period</p>
+      <table class="periods">
+        <thead><tr><th class="lbl" scope="col">Period</th><th class="lbl" scope="col">XTEN bought</th><th class="lbl" scope="col">USD spent</th><th class="lbl" scope="col">Avg price</th></tr></thead>
+        <tbody id="perBody"></tbody>
+      </table>
+    </div>
+    <div class="rings">
+      <div class="ring-box" id="rings" role="img"></div>
+      <ul class="ring-legend" id="ringLegend"></ul>
+    </div>
+  </section>
   <div class="stats" id="stats"></div>
   <p class="note" id="note"></p>
 </div>
 
 <style>
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
-.chart-host{margin-top:14px;min-height:250px}
+.sec-head{margin-top:84px;border-top:1px solid var(--line);padding-top:30px;margin-bottom:24px}
+.sec-head h2{font-size:clamp(26px,3.6vw,34px);font-weight:500;letter-spacing:-.025em}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart-host{margin-top:16px;min-height:250px}
 .chart-host svg{display:block;max-width:100%}
-.chart-host text{font-family:Inter,system-ui,sans-serif;fill:rgba(255,255,255,.46);font-size:11px}
-.chart-host text.lab{fill:#ededed;font-weight:600}
+.chart-host text{font-family:var(--mono);fill:rgba(255,255,255,.5);font-size:10.5px}
+.chart-host text.lab{fill:#e8e8e8;font-weight:500}
 .chart-host .hit{fill:transparent;outline:none}
 .chart-host .bar.on path{filter:brightness(1.25)}
 .chart-host .hit:focus-visible{stroke:var(--accent);stroke-width:2}
@@ -140,38 +150,39 @@ details.tv td,details.tv th{padding:3px 18px 3px 0;text-align:left;font-weight:4
 details.tv th{color:var(--ink-2)}
 @media (max-width:940px){.two{grid-template-columns:1fr}}
 </style>
+<div class="wrap"><div class="sec-head"><h2>Day by day</h2></div></div>
 <section class="two wrap" id="charts">
   <article class="card">
     <h2>Daily buyback spend</h2>
-    <p class="lbl" style="margin-top:4px">US dollars per UTC day</p>
+    <p class="lbl" style="margin-top:6px">US dollars per UTC day</p>
     <div class="chart-host" id="spendChart"></div>
   </article>
   <article class="card">
     <h2>XTEN price and the average buy price</h2>
-    <p class="lbl" style="margin-top:4px">US dollars, 3-hour closes on Extended spot</p>
+    <p class="lbl" style="margin-top:6px">US dollars, 3-hour closes on Extended spot</p>
     <div class="chart-host" id="priceChart"></div>
     <details class="tv"><summary>Daily closes as a table</summary><table id="priceTable"></table></details>
   </article>
 </section>
 
 <style>
-.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 .scroll{overflow-x:auto}
-table.days{width:100%;border-collapse:collapse;min-width:520px;margin-top:10px;font-size:13px}
-table.days th,table.days td{padding:10px 0 10px 16px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;font-weight:400}
+table.days{width:100%;border-collapse:collapse;min-width:520px;margin-top:12px;font-size:14px}
+table.days th,table.days td{padding:11px 0 11px 16px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;font-weight:400}
 table.days thead th{border-top:0}
 table.days th:first-child,table.days td:first-child{text-align:left;padding-left:0;width:1%}
-table.days td:first-child{font-weight:600}
+table.days td:first-child{font-weight:500}
 table.days td.barcell{width:34%;padding-left:18px}
 table.days td.barcell i{display:block;height:6px;min-width:2px;border-radius:3px;background:linear-gradient(90deg,#00865f,#12d99b)}
 table.days tbody tr:hover td{background:rgba(255,255,255,.03)}
-table.days tfoot td{font-weight:700;border-top:1px solid var(--rim)}
+table.days tfoot td{font-weight:500;border-top:1px solid var(--rim)}
 table.days tfoot td:nth-child(n+3){color:var(--accent)}
-.more{margin-top:12px;min-height:32px;padding:6px 12px;font-size:12px}
-.facts{margin:10px 0 0;padding:0;list-style:none}
-.facts li{padding:12px 0;border-top:1px solid var(--line);color:var(--ink-soft);font-size:13px;line-height:1.55}
+.more{margin-top:14px;min-height:32px;padding:6px 12px;font-size:12px}
+.facts{margin:12px 0 0;padding:0;list-style:none}
+.facts li{padding:13px 0;border-top:1px solid var(--line);color:var(--ink-2);font-size:14px;line-height:1.55}
 .facts li:first-child{border-top:0;padding-top:4px}
-.facts li b{color:var(--ink);font-weight:600}
+.facts li b{color:var(--ink);font-weight:500}
 @media (max-width:940px){.lower{grid-template-columns:1fr}}
 </style>
 <section class="lower wrap">
@@ -193,30 +204,25 @@ table.days tfoot td:nth-child(n+3){color:var(--accent)}
 </section>
 
 <style>
-.cta{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;padding:26px;border-color:rgba(0,188,132,.32);background:radial-gradient(120% 160% at 0% 0%,rgba(0,188,132,.2),rgba(0,188,132,.03) 60%)}
-.cta .txt{flex:1 1 320px;min-width:0}
-.cta h2{font-size:21px;font-weight:700;letter-spacing:-.02em}
-.cta p{color:var(--ink-soft);margin-top:5px;font-size:13px}
-.cta .row{display:flex;flex-wrap:wrap;gap:8px}
-.cta textarea{flex:1 1 100%;width:100%;min-height:110px;border-radius:8px;border:1px solid var(--line);background:#000;color:var(--ink-soft);font:400 12px/1.5 ui-monospace,Menlo,monospace;padding:10px}
-.foot{margin-top:30px;border-top:1px solid var(--line);padding-top:20px;padding-bottom:48px;color:var(--ink-2);font-size:12px}
+.cta{margin-top:90px;border-top:1px solid var(--line);padding-top:72px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cta h2{font-size:clamp(28px,4.6vw,46px);font-weight:500;letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
+.cta p{color:var(--ink-2);margin-top:14px;max-width:54ch}
+.cta .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+.cta textarea{width:100%;max-width:560px;min-height:120px;margin-top:20px;border-radius:8px;border:1px solid var(--line);background:#000;color:var(--ink-soft);font:400 12px/1.5 var(--mono);padding:10px}
+.foot{margin-top:84px;border-top:1px solid var(--line);padding-top:22px;padding-bottom:48px;color:var(--ink-2);font-size:12px}
 .foot p{max-width:100ch;margin-bottom:8px}
-.foot code{font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow-wrap:anywhere;color:var(--ink-soft)}
+.foot code{font-family:var(--mono);font-size:11px;overflow-wrap:anywhere;color:var(--ink-soft)}
 </style>
-<div class="wrap">
-  <section class="card cta">
-    <div class="txt">
-      <h2>XTEN trades where the buyback runs</h2>
-      <p>Extended spot is the market these purchases are made on. The button is a referral link.</p>
-    </div>
-    <div class="row">
-      <a class="btn btn-primary" data-ref target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
-      <a class="btn" id="shareX" target="_blank" rel="noopener">Share on X</a>
-      <button class="btn" id="copyBtn" type="button">Copy summary</button>
-    </div>
-    <textarea id="shareText" readonly hidden aria-label="Summary to share"></textarea>
-  </section>
-</div>
+<section class="cta wrap">
+  <h2>XTEN trades where the buyback runs</h2>
+  <p>Extended spot is the market these purchases are made on. The button is a referral link.</p>
+  <div class="row">
+    <a class="btn btn-primary" data-ref target="_blank" rel="noopener sponsored">Trade XTEN on Extended</a>
+    <a class="btn share-x" target="_blank" rel="noopener">Share on X</a>
+    <button class="btn" id="copyBtn" type="button">Copy summary</button>
+  </div>
+  <textarea id="shareText" readonly hidden aria-label="Summary to share"></textarea>
+</section>
 <footer class="foot wrap">
   <p>Daily totals up to the morning of Dec 9 are the figures Extended published in its <a href="https://docs.extended.exchange/xten/issuer-and-white-paper" target="_blank" rel="noopener">issuer disclosures</a>. Later purchases are read from the buyback account on the <a href="https://explorer.arc.extended.exchange" target="_blank" rel="noopener">Extended explorer</a> (account 433711, owner <code>0x4f0dfc01c4519977c8f6716bfb4850a639bbef15</code>) and have not yet been confirmed by Extended.</p>
   <p id="supplyNote"></p>
@@ -230,7 +236,7 @@ const REF_URL  = "https://app.extended.exchange/join/HUNDERT";
 const SITE_URL = /claude|anthropic|localhost|^$/.test(location.hostname) ? "" : location.origin + location.pathname;   // added to the share text on the public site
 
 /* ---------- snapshot used until data.json loads ---------- */
-let DATA = {"asOf":1796904966,"price":0.15938,"supply":{"circulating":279500000,"max":1000000000},"budget":7500000,"staked":10000000,"burnStart":1796846188,"hardDeadline":"2027-04-30","days":[["2026-11-30",525669,73011.22],["2026-12-01",1306094,189259.96],["2026-12-02",862218,110662.88],["2026-12-03",1390662,169440.95],["2026-12-04",1103012,136430.66],["2026-12-05",376118,38127.89],["2026-12-06",361572,34899.3],["2026-12-07",2260181,254329.7],["2026-12-08",1613757,213061.05],["2026-12-09",200717,28214.11]],"fills":[[1796846188,183,26.352],[1796846302,336,48.3225],[1796846538,3455,490.9062],[1796847541,206,29.1366],[1796847762,135,19.0593],[1796848085,234,33.1865],[1796848848,98,13.818],[1796848956,246,34.6663],[1796849257,222,31.2931],[1796849343,236,33.2713],[1796849542,231,32.5687],[1796850340,1009,142.4675],[1796850523,387,54.567],[1796852426,214,30.6962],[1796852435,27,3.878],[1796853447,83,11.9396],[1796854241,899,127.9046],[1796855014,257,36.5942],[1796855352,163,23.2047],[1796856152,512,72.8781],[1796856536,47,6.6698],[1796857664,1191,168.5221],[1796857930,135,19.0944],[1796858835,566,81.0852],[1796858954,588,84.1781],[1796860020,270,38.8961],[1796860920,12,1.7293],[1796861146,15,2.153],[1796861602,75,10.7203],[1796862347,15,2.142],[1796862965,14,1.9769],[1796864387,969,136.4255],[1796864815,75,10.6099],[1796865373,14,1.9757],[1796866049,70669,10105.667],[1796866106,30753,4397.9865],[1796866210,25279,3614.897],[1796866457,129189,18603.216],[1796866773,74713,10750.6856],[1796866921,26004,3754.0136],[1796867176,38214,5550.1322],[1796867311,18451,2705.1441],[1796867670,2069,307.4327],[1796868103,953,143.3407],[1796868240,1304,196.6699],[1796868870,20,2.9986],[1796869210,99,14.7993],[1796869301,10,1.4835],[1796869364,551,83.201],[1796869538,30642,4620.8136],[1796870013,84667,12762.8516],[1796870656,19123,2925.4824],[1796870819,1497,227.7728],[1796871030,540,82.1137],[1796871129,86,13.0892],[1796871687,848,128.8295],[1796871922,12600,1888.6287],[1796872020,11728,1759.304],[1796872300,98439,14749.2333],[1796872500,24005,3600.75],[1796882947,131,20.835],[1796883137,37,5.8922],[1796883198,62,9.8499],[1796884425,61,9.7191],[1796885460,192,30.5856],[1796885565,85,13.5244],[1796885804,11,1.7502],[1796885948,194,30.8673],[1796886007,156,24.7166],[1796886411,1,0.1585],[1796886614,1,0.1588],[1796886961,85,13.5575],[1796887214,259,41.1784],[1796887502,70,11.1271],[1796888015,169,26.9113],[1796888107,90,14.3253],[1796888515,227,36.1951],[1796888570,95,15.1172],[1796889188,276,43.8342],[1796889827,62,9.9002],[1796889995,131,20.92],[1796890432,442,70.755],[1796890680,135,21.529],[1796890841,178,28.4585],[1796890945,386,61.9183],[1796891619,377,60.3088],[1796891712,187,29.9163],[1796892168,66,10.5593],[1796892372,105,16.8231],[1796892491,56,8.9914],[1796892578,42,6.7477],[1796892614,64,10.2822],[1796893037,253,40.8541],[1796893307,329,53.0653],[1796893364,185,29.8627],[1796893633,826,133.4735],[1796893692,899,145.1795],[1796893755,101,16.3105],[1796893802,43886,6698.759],[1796893869,920,138.6072],[1796893921,212,33.1462],[1796894080,6165,911.2486],[1796894118,1029,152.7242],[1796894511,9089,1341.5743],[1796894658,19200,2968.6998],[1796894887,7957,1239.5889],[1796895246,167,26.2958],[1796895578,558,87.4644],[1796895808,144,22.3042],[1796896405,21,3.268],[1796896989,455,71.5487],[1796897305,149,23.5033],[1796897807,163,25.7736],[1796898000,168,26.581],[1796898472,179,28.4735],[1796899231,143,22.9143],[1796899691,40,6.4332],[1796901708,122,19.6786],[1796901998,3530,570.045],[1796902125,1494,240.7253],[1796902211,668,108.3496],[1796902376,125,20.2725],[1796902505,169,27.3949],[1796902551,577,93.3667],[1796902635,364,58.8286],[1796902705,242,39.1881],[1796902869,566,91.3823],[1796902976,48,7.7472],[1796903186,132,21.2906],[1796903363,177,28.612],[1796903695,309,50.0462],[1796903860,74,11.9865],[1796904038,80,12.9624],[1796904189,123,19.8018],[1796904280,115,18.4977],[1796904376,23,3.6993],[1796904493,365,58.4628],[1796904570,174,27.8139],[1796904633,188,29.8788],[1796904687,188,29.8788],[1796904798,130,20.722]],"priceSeries":[[1796245200,0.12853],[1796256000,0.12452],[1796266800,0.11888],[1796277600,0.1228],[1796288400,0.1226],[1796299200,0.1289],[1796310000,0.12505],[1796320800,0.12888],[1796331600,0.12936],[1796342400,0.13065],[1796353200,0.13052],[1796364000,0.12591],[1796374800,0.12503],[1796385600,0.13116],[1796396400,0.12588],[1796407200,0.12575],[1796418000,0.1159],[1796428800,0.1039],[1796439600,0.10915],[1796450400,0.10995],[1796461200,0.09606],[1796472000,0.09706],[1796482800,0.0986],[1796493600,0.09495],[1796504400,0.09608],[1796515200,0.08877],[1796526000,0.1002],[1796536800,0.09775],[1796547600,0.09633],[1796558400,0.094],[1796569200,0.0988],[1796580000,0.10215],[1796590800,0.09964],[1796601600,0.10206],[1796612400,0.1021],[1796623200,0.10254],[1796634000,0.1082],[1796644800,0.11102],[1796655600,0.11478],[1796666400,0.11261],[1796677200,0.11647],[1796688000,0.12135],[1796698800,0.1316],[1796709600,0.13271],[1796720400,0.13331],[1796731200,0.1364],[1796742000,0.13285],[1796752800,0.13217],[1796763600,0.13256],[1796774400,0.13416],[1796785200,0.13525],[1796796000,0.14196],[1796806800,0.1367],[1796817600,0.14476],[1796828400,0.15149],[1796839200,0.14107],[1796850000,0.1442],[1796860800,0.15225],[1796871600,0.1589],[1796882400,0.16093],[1796893200,0.1613],[1796904000,0.15938]],"lastFillT":1796904798,"acctXten":823226,"holderRank":1};
+let DATA = {"asOf":1796905503,"price":0.15815,"supply":{"circulating":279500000,"max":1000000000},"budget":7500000,"staked":10000000,"burnStart":1796846188,"hardDeadline":"2027-04-30","days":[["2026-11-30",525669,73011.22],["2026-12-01",1306094,189259.96],["2026-12-02",862218,110662.88],["2026-12-03",1390662,169440.95],["2026-12-04",1103012,136430.66],["2026-12-05",376118,38127.89],["2026-12-06",361572,34899.3],["2026-12-07",2260181,254329.7],["2026-12-08",1613757,213061.05],["2026-12-09",200717,28214.11]],"fills":[[1796846188,183,26.352],[1796846302,336,48.3225],[1796846538,3455,490.9062],[1796847541,206,29.1366],[1796847762,135,19.0593],[1796848085,234,33.1865],[1796848848,98,13.818],[1796848956,246,34.6663],[1796849257,222,31.2931],[1796849343,236,33.2713],[1796849542,231,32.5687],[1796850340,1009,142.4675],[1796850523,387,54.567],[1796852426,214,30.6962],[1796852435,27,3.878],[1796853447,83,11.9396],[1796854241,899,127.9046],[1796855014,257,36.5942],[1796855352,163,23.2047],[1796856152,512,72.8781],[1796856536,47,6.6698],[1796857664,1191,168.5221],[1796857930,135,19.0944],[1796858835,566,81.0852],[1796858954,588,84.1781],[1796860020,270,38.8961],[1796860920,12,1.7293],[1796861146,15,2.153],[1796861602,75,10.7203],[1796862347,15,2.142],[1796862965,14,1.9769],[1796864387,969,136.4255],[1796864815,75,10.6099],[1796865373,14,1.9757],[1796866049,70669,10105.667],[1796866106,30753,4397.9865],[1796866210,25279,3614.897],[1796866457,129189,18603.216],[1796866773,74713,10750.6856],[1796866921,26004,3754.0136],[1796867176,38214,5550.1322],[1796867311,18451,2705.1441],[1796867670,2069,307.4327],[1796868103,953,143.3407],[1796868240,1304,196.6699],[1796868870,20,2.9986],[1796869210,99,14.7993],[1796869301,10,1.4835],[1796869364,551,83.201],[1796869538,30642,4620.8136],[1796870013,84667,12762.8516],[1796870656,19123,2925.4824],[1796870819,1497,227.7728],[1796871030,540,82.1137],[1796871129,86,13.0892],[1796871687,848,128.8295],[1796871922,12600,1888.6287],[1796872020,11728,1759.304],[1796872300,98439,14749.2333],[1796872500,24005,3600.75],[1796882947,131,20.835],[1796883137,37,5.8922],[1796883198,62,9.8499],[1796884425,61,9.7191],[1796885460,192,30.5856],[1796885565,85,13.5244],[1796885804,11,1.7502],[1796885948,194,30.8673],[1796886007,156,24.7166],[1796886411,1,0.1585],[1796886614,1,0.1588],[1796886961,85,13.5575],[1796887214,259,41.1784],[1796887502,70,11.1271],[1796888015,169,26.9113],[1796888107,90,14.3253],[1796888515,227,36.1951],[1796888570,95,15.1172],[1796889188,276,43.8342],[1796889827,62,9.9002],[1796889995,131,20.92],[1796890432,442,70.755],[1796890680,135,21.529],[1796890841,178,28.4585],[1796890945,386,61.9183],[1796891619,377,60.3088],[1796891712,187,29.9163],[1796892168,66,10.5593],[1796892372,105,16.8231],[1796892491,56,8.9914],[1796892578,42,6.7477],[1796892614,64,10.2822],[1796893037,253,40.8541],[1796893307,329,53.0653],[1796893364,185,29.8627],[1796893633,826,133.4735],[1796893692,899,145.1795],[1796893755,101,16.3105],[1796893802,43886,6698.759],[1796893869,920,138.6072],[1796893921,212,33.1462],[1796894080,6165,911.2486],[1796894118,1029,152.7242],[1796894511,9089,1341.5743],[1796894658,19200,2968.6998],[1796894887,7957,1239.5889],[1796895246,167,26.2958],[1796895578,558,87.4644],[1796895808,144,22.3042],[1796896405,21,3.268],[1796896989,455,71.5487],[1796897305,149,23.5033],[1796897807,163,25.7736],[1796898000,168,26.581],[1796898472,179,28.4735],[1796899231,143,22.9143],[1796899691,40,6.4332],[1796901708,122,19.6786],[1796901998,3530,570.045],[1796902125,1494,240.7253],[1796902211,668,108.3496],[1796902376,125,20.2725],[1796902505,169,27.3949],[1796902551,577,93.3667],[1796902635,364,58.8286],[1796902705,242,39.1881],[1796902869,566,91.3823],[1796902976,48,7.7472],[1796903186,132,21.2906],[1796903363,177,28.612],[1796903695,309,50.0462],[1796903860,74,11.9865],[1796904038,80,12.9624],[1796904189,123,19.8018],[1796904280,115,18.4977],[1796904376,23,3.6993],[1796904493,365,58.4628],[1796904570,174,27.8139],[1796904633,188,29.8788],[1796904687,188,29.8788],[1796904798,130,20.722],[1796905423,31,4.8989]],"priceSeries":[[1796245200,0.12853],[1796256000,0.12452],[1796266800,0.11888],[1796277600,0.1228],[1796288400,0.1226],[1796299200,0.1289],[1796310000,0.12505],[1796320800,0.12888],[1796331600,0.12936],[1796342400,0.13065],[1796353200,0.13052],[1796364000,0.12591],[1796374800,0.12503],[1796385600,0.13116],[1796396400,0.12588],[1796407200,0.12575],[1796418000,0.1159],[1796428800,0.1039],[1796439600,0.10915],[1796450400,0.10995],[1796461200,0.09606],[1796472000,0.09706],[1796482800,0.0986],[1796493600,0.09495],[1796504400,0.09608],[1796515200,0.08877],[1796526000,0.1002],[1796536800,0.09775],[1796547600,0.09633],[1796558400,0.094],[1796569200,0.0988],[1796580000,0.10215],[1796590800,0.09964],[1796601600,0.10206],[1796612400,0.1021],[1796623200,0.10254],[1796634000,0.1082],[1796644800,0.11102],[1796655600,0.11478],[1796666400,0.11261],[1796677200,0.11647],[1796688000,0.12135],[1796698800,0.1316],[1796709600,0.13271],[1796720400,0.13331],[1796731200,0.1364],[1796742000,0.13285],[1796752800,0.13217],[1796763600,0.13256],[1796774400,0.13416],[1796785200,0.13525],[1796796000,0.14196],[1796806800,0.1367],[1796817600,0.14476],[1796828400,0.15149],[1796839200,0.14107],[1796850000,0.1442],[1796860800,0.15225],[1796871600,0.1589],[1796882400,0.16093],[1796893200,0.1613],[1796904000,0.15815]],"lastFillT":1796905423,"acctXten":823257,"holderRank":1};
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -311,7 +317,7 @@ function renderText() {
   for (const [name, s] of M.periods) { const tr = H("tr"); const th = H("th", name); th.scope = "row"; tr.appendChild(th); tr.appendChild(H("td", int(s.xten))); tr.appendChild(H("td", usd0(s.usd))); tr.appendChild(H("td", s.xten ? px(s.usd / s.xten) : "n/a")); pb.appendChild(tr); }
 
   const stats = $("stats"); stats.textContent = "";
-  const stat = (label, value, sub) => { const d = H("div", null, "stat"); d.appendChild(H("div", label, "lbl")); d.appendChild(H("div", value, "v")); const s = H("div", null, "s"); if (typeof sub === "string") s.textContent = sub; else s.appendChild(sub); d.appendChild(s); stats.appendChild(d); };
+  const stat = (label, value, sub) => { const d = H("div", null, "stat"); d.appendChild(H("div", value, "v")); d.appendChild(H("div", label, "k")); const s = H("div", null, "s"); if (typeof sub === "string") s.textContent = sub; else s.appendChild(sub); d.appendChild(s); stats.appendChild(d); };
   const dl = document.createDocumentFragment();
   dl.appendChild(H("span", (up >= 0 ? "▲ " : "▼ ") + pct(Math.abs(up), 1), up >= 0 ? "delta" : ""));
   dl.appendChild(document.createTextNode(up >= 0 ? " vs market price" : " vs market price"));
@@ -348,7 +354,7 @@ function renderText() {
   if (SITE_URL) lines.push("", SITE_URL);
   const text = lines.join("\n");
   $("shareText").value = text;
-  $("shareX").href = "https://x.com/intent/post?text=" + encodeURIComponent(text);
+  document.querySelectorAll(".share-x").forEach(a => a.href = "https://x.com/intent/post?text=" + encodeURIComponent(text));
   document.querySelectorAll("[data-ref]").forEach(a => a.href = REF_URL);
 }
 
@@ -438,14 +444,14 @@ function drawPrice() {
   S("line", { x1: m.l, x2: W - m.r, y1: y(avg), y2: y(avg), stroke: "rgba(255,255,255,.5)", "stroke-width": 1 }, svg);
   S("path", { d: line, fill: "none", stroke: GREEN, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
   const lp = pts[pts.length - 1], ex = x(lp[0]), ey = y(lp[1]), ay = y(avg);
-  S("circle", { cx: ex, cy: ey, r: 5, fill: GREEN, stroke: "#0b0b0b", "stroke-width": 2 }, svg);
+  S("circle", { cx: ex, cy: ey, r: 5, fill: GREEN, stroke: "#0d0d0d", "stroke-width": 2 }, svg);
   let ly = ey + 4, ry = ay + 4;
   if (Math.abs(ey - ay) < 30) { if (ey <= ay) { ly = ey - 6; ry = ay + 16; } else { ly = ey + 16; ry = ay - 18; } }
   S("text", { x: ex + 10, y: ly, class: "lab" }, svg).textContent = px(lp[1]);
   S("text", { x: ex + 10, y: ry }, svg).textContent = "Avg buy";
   S("text", { x: ex + 10, y: ry + 14, class: "lab" }, svg).textContent = px(avg);
   const cross = S("line", { y1: m.t, y2: Ht - m.b, stroke: "rgba(255,255,255,.24)", "stroke-width": 1, visibility: "hidden" }, svg);
-  const dot = S("circle", { r: 5, fill: GREEN, stroke: "#0b0b0b", "stroke-width": 2, visibility: "hidden" }, svg);
+  const dot = S("circle", { r: 5, fill: GREEN, stroke: "#0d0d0d", "stroke-width": 2, visibility: "hidden" }, svg);
   let cur = pts.length - 1;
   const at = (i, cxp, cyp) => { cur = i; const p = pts[i]; cross.setAttribute("x1", x(p[0])); cross.setAttribute("x2", x(p[0])); cross.setAttribute("visibility", "visible");
     dot.setAttribute("cx", x(p[0])); dot.setAttribute("cy", y(p[1])); dot.setAttribute("visibility", "visible");
