@@ -69,9 +69,8 @@ a{color:var(--accent)}
 <style>
 .top{border-bottom:1px solid var(--line);background:rgba(8,8,8,.84)}
 .top-in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand btn" "by fresh";align-items:center;gap:8px 20px;padding-top:13px;padding-bottom:13px}
-.brand{grid-area:brand;display:flex;align-items:center;gap:14px;min-width:0}
-.brand img{display:block;height:20px;width:auto;flex:none}
-.brand .rule{width:1px;height:18px;background:var(--rim);flex:none}
+.brand{grid-area:brand;display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{display:block;height:22px;width:auto;flex:none}
 .brand b{font-size:16px;font-weight:500;letter-spacing:-.015em;white-space:nowrap}
 .meta{display:contents}
 .by{grid-area:by;font-size:13px;color:var(--ink-2);text-wrap:balance}
@@ -100,13 +99,12 @@ a{color:var(--accent)}
   .fresh{vertical-align:baseline}
   .top .btn{display:none}
 }
-@media (max-width:359px){.brand{gap:10px}.brand img{height:17px}.brand b{font-size:15px}}
+@media (max-width:359px){.brand{gap:8px}}
 </style>
 <header class="top">
   <div class="wrap top-in">
     <div class="brand">
-      <img id="logo" src="logo.png" width="218" height="43" alt="Extended" hidden onload="this.hidden=false;this.nextElementSibling.hidden=false" onerror="this.nextElementSibling.remove();this.remove()">
-      <span class="rule" hidden></span>
+      <img id="logo" src="mark.png" width="35" height="35" alt="" hidden onload="this.hidden=false" onerror="this.remove()">
       <b>XTEN Buyback Tracker</b>
     </div>
     <p class="meta"><span class="by">Community tracker by <a href="https://x.com/Hundert1000" target="_blank" rel="noopener">@Hundert1000</a> and <a href="https://x.com/Degenyaps" target="_blank" rel="noopener">@Degenyaps</a></span> <span class="fresh"><i></i><span id="fresh"></span></span></p>
