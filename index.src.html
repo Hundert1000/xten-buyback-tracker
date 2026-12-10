@@ -227,7 +227,7 @@ table.days tfoot td:nth-child(n+3){color:var(--accent)}
 /* ---------- settings ---------- */
 const DATA_URL = "data.json";   // refreshed separately from the page
 const REF_URL  = "https://app.extended.exchange/join/HUNDERT";
-const SITE_URL = "";            // public address of this page, added to the share text
+const SITE_URL = /claude|anthropic|localhost|^$/.test(location.hostname) ? "" : location.origin + location.pathname;   // added to the share text on the public site
 
 /* ---------- snapshot used until data.json loads ---------- */
 let DATA = /*__DATA__*/;
